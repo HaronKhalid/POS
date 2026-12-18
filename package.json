@@ -1,0 +1,19 @@
+{
+  "name": "digital-takhleeq-pos",
+  "private": true,
+  "description": "Digital Takhleeq POS — mobile-first POS for Pakistani retailers",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "dev:api": "pnpm --filter @dt-pos/api start:dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "pnpm -r --if-present test:e2e"
+  }
+}

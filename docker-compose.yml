@@ -1,0 +1,22 @@
+# Local development only. Never use these credentials outside your machine.
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: dt-pos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dtpos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dtpos_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-dtpos}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - dtpos_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dtpos_pgdata:
