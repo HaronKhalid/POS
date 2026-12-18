@@ -12,5 +12,6 @@ One short record per significant decision. Status: Proposed → Accepted → Sup
 | [006](006-money-and-quantity-precision.md) | Money as integer paisa (device) / NUMERIC (server) | Accepted |
 | [007](007-receipt-numbering.md) | Receipt numbers = branch + device + per-device sequence | Accepted |
 | [008](008-inventory-costing.md) | Weighted-average inventory costing | Accepted |
+| [009](009-data-access-auth-and-access-control.md) | Drizzle, @nestjs/authentication, deny-by-default access guard | Accepted |
 
 Template: Context · Decision · Alternatives · Consequences · Date/Status.

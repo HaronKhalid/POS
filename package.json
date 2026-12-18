@@ -14,6 +14,7 @@
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "test:e2e": "pnpm -r --if-present test:e2e"
+    "test:e2e": "pnpm -r --if-present test:e2e",
+    "db:migrate": "pnpm --filter @dt-pos/api db:migrate"
   }
 }

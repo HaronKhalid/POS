@@ -5,6 +5,7 @@
 - Product and architecture baseline: [`scratchpad.md`](scratchpad.md)
 - Decisions: [`docs/adr/`](docs/adr/README.md)
 - Roadmap and status: [`docs/roadmap.md`](docs/roadmap.md)
+- API reference: [`docs/api/`](docs/api/identity.md)
 
 ## Repository layout
 
@@ -29,6 +30,7 @@ docker-compose.yml  local PostgreSQL
 cp .env.example .env
 pnpm install
 pnpm db:up                 # start PostgreSQL in Docker
+pnpm db:migrate            # apply database migrations
 pnpm dev:api               # http://localhost:3000/api/v1/health
 ```
 
@@ -38,7 +40,7 @@ pnpm dev:api               # http://localhost:3000/api/v1/health
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm test:e2e
+pnpm test:e2e     # needs PostgreSQL running (pnpm db:up); each test file uses its own throwaway database
 pnpm build
 ```
 

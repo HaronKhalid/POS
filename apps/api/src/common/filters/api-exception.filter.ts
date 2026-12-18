@@ -41,14 +41,18 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const req = ctx.getRequest<Request>();
     const res = ctx.getResponse<Response>();
     const header = req.headers['x-request-id'];
-    const requestId = typeof header === 'string' && header.length <= 128 ? header : randomUUID();
+    const requestId =
+      typeof header === 'string' && header.length <= 128
+        ? header
+        : randomUUID();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'An unexpected error occurred.';
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const r = exception.getResponse();
-      const raw = typeof r === 'string' ? r : (r as { message?: unknown }).message;
+      const raw =
+        typeof r === 'string' ? r : (r as { message?: unknown }).message;
       message =
         typeof raw === 'string'
           ? raw
@@ -64,7 +68,9 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
     const body: ApiErrorBody = {
       error: {
-        code: STATUS_CODES[status] ?? (status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_FAILED'),
+        code:
+          STATUS_CODES[status] ??
+          (status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_FAILED'),
         message,
         requestId,
         details: {},

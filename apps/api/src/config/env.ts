@@ -1,0 +1,43 @@
+import { z } from 'zod';
+
+const envSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(['development', 'test', 'production'])
+      .default('development'),
+    PORT: z.coerce.number().int().positive().default(3000),
+    DATABASE_URL: z.string().url(),
+    /** HS256 signing key: at least 32 bytes. */
+    JWT_ACCESS_SECRET: z
+      .string()
+      .refine(
+        (v) => Buffer.byteLength(v, 'utf8') >= 32,
+        'must be at least 32 bytes',
+      ),
+    ACCESS_TOKEN_TTL: z.string().default('15m'),
+    REFRESH_TOKEN_TTL: z.string().default('30d'),
+    REFRESH_TOKEN_ABSOLUTE_TTL: z.string().default('90d'),
+  })
+  .refine(
+    (env) =>
+      env.NODE_ENV !== 'production' ||
+      !env.JWT_ACCESS_SECRET.startsWith('replace-me'),
+    {
+      path: ['JWT_ACCESS_SECRET'],
+      message: 'is still the .env.example placeholder',
+    },
+  );
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Used by ConfigModule: fails startup with a readable message when configuration is wrong. */
+export function validateEnv(raw: Record<string, unknown>): Env {
+  const parsed = envSchema.safeParse(raw);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((i) => `  ${i.path.join('.')}: ${i.message}`)
+      .join('\n');
+    throw new Error(`Invalid environment configuration:\n${issues}`);
+  }
+  return parsed.data;
+}
