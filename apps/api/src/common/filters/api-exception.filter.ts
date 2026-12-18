@@ -48,9 +48,17 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'An unexpected error occurred.';
+    let details: Record<string, unknown> = {};
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const r = exception.getResponse();
+      // Services may attach machine-readable details: new ConflictException({ message, details }).
+      const d =
+        typeof r === 'object' && r !== null
+          ? (r as { details?: unknown }).details
+          : undefined;
+      if (d && typeof d === 'object' && !Array.isArray(d))
+        details = d as Record<string, unknown>;
       const raw =
         typeof r === 'string' ? r : (r as { message?: unknown }).message;
       message =
@@ -73,7 +81,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
           (status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_FAILED'),
         message,
         requestId,
-        details: {},
+        details,
       },
     };
     res.setHeader('x-request-id', requestId);

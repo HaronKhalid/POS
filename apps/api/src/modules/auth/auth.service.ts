@@ -164,7 +164,7 @@ export class AuthService {
       throw new HttpException(
         {
           message: 'Too many wrong PINs. Try again later.',
-          retryAfter: member.lockedUntil.toISOString(),
+          details: { retryAfter: member.lockedUntil.toISOString() },
         },
         HttpStatus.TOO_MANY_REQUESTS,
       );

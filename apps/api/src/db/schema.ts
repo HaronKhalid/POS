@@ -1,11 +1,13 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   foreignKey,
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -67,6 +69,11 @@ export const organizations = pgTable(
       .references(() => users.id),
     currencyCode: text('currency_code').notNull().default('PKR'),
     timezone: text('timezone').notNull().default('Asia/Karachi'),
+    /**
+     * Incremented in every catalogue write, under this row's lock, and stamped on the changed rows.
+     * Writers of one shop serialise on it, so sync order equals commit order (no skipped changes).
+     */
+    catalogSeq: bigint('catalog_seq', { mode: 'number' }).notNull().default(0),
     status: text('status', { enum: ['active', 'suspended'] })
       .notNull()
       .default('active'),
@@ -283,5 +290,139 @@ export const auditLogs = pgTable(
   },
   (t) => [
     index('audit_logs_org_created_idx').on(t.organizationId, t.createdAt),
+  ],
+);
+
+/** Units of measure (scratchpad §5.3). Decimal units allow fractional quantities (3 dp). */
+export const UNITS = [
+  'piece',
+  'pack',
+  'dozen',
+  'carton',
+  'kg',
+  'g',
+  'litre',
+  'ml',
+  'metre',
+] as const;
+export type Unit = (typeof UNITS)[number];
+export const DECIMAL_UNITS: ReadonlySet<Unit> = new Set([
+  'kg',
+  'g',
+  'litre',
+  'ml',
+  'metre',
+]);
+
+export const categories = pgTable(
+  'categories',
+  {
+    id: id(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id),
+    name: text('name').notNull(),
+    status: text('status', { enum: ['active', 'archived'] })
+      .notNull()
+      .default('active'),
+    syncSeq: bigint('sync_seq', { mode: 'number' }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('categories_org_name_unique').on(
+      t.organizationId,
+      sql`lower(${t.name})`,
+    ),
+    unique('categories_org_id_unique').on(t.organizationId, t.id),
+    index('categories_org_seq_idx').on(t.organizationId, t.syncSeq),
+    check(
+      'categories_status_check',
+      sql`${t.status} in ('active', 'archived')`,
+    ),
+  ],
+);
+
+/**
+ * A shop's sellable product. Prices are shop-wide in the MVP (branch prices later).
+ * Money is NUMERIC and travels as strings (ADR-006).
+ */
+export const products = pgTable(
+  'products',
+  {
+    id: id(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id),
+    categoryId: uuid('category_id'),
+    name: text('name').notNull(),
+    sku: text('sku'),
+    unit: text('unit', { enum: UNITS }).notNull(),
+    sellingPrice: numeric('selling_price', {
+      precision: 14,
+      scale: 2,
+    }).notNull(),
+    purchaseCost: numeric('purchase_cost', { precision: 14, scale: 2 }),
+    wholesalePrice: numeric('wholesale_price', { precision: 14, scale: 2 }),
+    minStock: numeric('min_stock', { precision: 12, scale: 3 }),
+    status: text('status', { enum: ['active', 'archived'] })
+      .notNull()
+      .default('active'),
+    /** Optimistic concurrency: PATCH may send the version it edited; a mismatch is 409. */
+    version: integer('version').notNull().default(1),
+    syncSeq: bigint('sync_seq', { mode: 'number' }).notNull(),
+    createdByUserId: uuid('created_by_user_id').references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'products_category_fk',
+      columns: [t.organizationId, t.categoryId],
+      foreignColumns: [categories.organizationId, categories.id],
+    }),
+    unique('products_org_id_unique').on(t.organizationId, t.id),
+    uniqueIndex('products_org_sku_unique')
+      .on(t.organizationId, sql`lower(${t.sku})`)
+      .where(sql`${t.sku} is not null`),
+    index('products_org_seq_idx').on(t.organizationId, t.syncSeq),
+    index('products_org_status_name_idx').on(
+      t.organizationId,
+      t.status,
+      t.name,
+    ),
+    check('products_status_check', sql`${t.status} in ('active', 'archived')`),
+    check(
+      'products_unit_check',
+      sql`${t.unit} in ('piece', 'pack', 'dozen', 'carton', 'kg', 'g', 'litre', 'ml', 'metre')`,
+    ),
+    check('products_selling_price_check', sql`${t.sellingPrice} >= 0`),
+    check('products_purchase_cost_check', sql`${t.purchaseCost} >= 0`),
+    check('products_wholesale_price_check', sql`${t.wholesalePrice} >= 0`),
+    check('products_min_stock_check', sql`${t.minStock} >= 0`),
+  ],
+);
+
+/** Barcodes are strings (leading zeros matter). One barcode identifies one product per shop. */
+export const productBarcodes = pgTable(
+  'product_barcodes',
+  {
+    organizationId: uuid('organization_id').notNull(),
+    productId: uuid('product_id').notNull(),
+    /** Normalised: GTIN-8/13 digits (UPC-A stored as 13 digits), otherwise trimmed text. */
+    value: text('value').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({
+      name: 'product_barcodes_pkey',
+      columns: [t.organizationId, t.value],
+    }),
+    foreignKey({
+      name: 'product_barcodes_product_fk',
+      columns: [t.organizationId, t.productId],
+      foreignColumns: [products.organizationId, products.id],
+    }).onDelete('cascade'),
+    index('product_barcodes_product_idx').on(t.productId),
   ],
 );
