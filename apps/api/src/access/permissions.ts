@@ -5,6 +5,7 @@
 export const PERMISSIONS = {
   'sales.create': 'Create sales at the counter',
   'sales.view_own': 'View own sales',
+  'sales.discount': 'Give discounts at checkout',
   'sales.view_branch': 'View all sales of assigned branches',
   'sales.view_all': 'View sales of every branch',
   'sales.void': 'Void a sale',
@@ -44,6 +45,7 @@ export const SYSTEM_ROLES: Record<
       'sales.create',
       'sales.view_own',
       'sales.view_branch',
+      'sales.discount',
       'sales.void',
       'sales.refund',
       'products.view',

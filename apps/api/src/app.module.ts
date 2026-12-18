@@ -10,6 +10,8 @@ import { HealthModule } from './health/health.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { InventoryModule } from './modules/inventory/inventory.module.js';
+import { SalesModule } from './modules/sales/sales.module.js';
 import { DevicesModule } from './modules/devices/devices.module.js';
 import { MembersModule } from './modules/members/members.module.js';
 import { OrganizationsModule } from './modules/organizations/organizations.module.js';
@@ -62,6 +64,8 @@ class RateLimitModule {}
     OrganizationsModule,
     MembersModule,
     CatalogModule,
+    InventoryModule,
+    SalesModule,
   ],
 })
 export class AppModule {}

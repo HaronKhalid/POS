@@ -5,7 +5,7 @@
 - Product and architecture baseline: [`scratchpad.md`](scratchpad.md)
 - Decisions: [`docs/adr/`](docs/adr/README.md)
 - Roadmap and status: [`docs/roadmap.md`](docs/roadmap.md)
-- API reference: [identity](docs/api/identity.md) · [catalogue](docs/api/catalog.md)
+- API reference: [identity](docs/api/identity.md) · [catalogue](docs/api/catalog.md) · [sales & stock](docs/api/sales-inventory.md)
 
 ## Repository layout
 

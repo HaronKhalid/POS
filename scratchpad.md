@@ -25,6 +25,7 @@
 - Team: solo developer, fast-track roadmap in docs/roadmap.md.
 - Offline-first checkout from Milestone 3; offline sales accepted and flagged, not rejected (ADR-005).
 - Money/quantity precision (ADR-006), receipt numbering (ADR-007), weighted-average costing (ADR-008).
+- Milestone 3 (server): sales uploaded by device key in batches, exactly once per clientTransactionId (same content → duplicate, different → rejected); server recomputes totals with integer paisa, half-up per line; offline facts (old price, negative stock, unpermitted discount, disabled cashier) are accepted with review flags; cash only; stock as append-only movements with weighted-average cost; purchases recorded as stock-in adjustments until the suppliers module.
 - Milestone 2 (server): shop-wide prices, barcodes normalised with check digits (UPC-A stored as EAN-13), purchase cost hidden from cashiers, per-shop `catalog_seq` change feed for the offline cache. Global catalogue deferred pending licensing.
 - Milestone 1 (API): Drizzle + @nestjs/authentication + deny-by-default AccessGuard (ADR-009). Employees are PIN-only users created by the owner/manager; email invitations, email verification and password reset wait for an email provider.
 

@@ -426,3 +426,302 @@ export const productBarcodes = pgTable(
     index('product_barcodes_product_idx').on(t.productId),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Inventory (scratchpad §5.4): movements are append-only; balances are derived.
+// ---------------------------------------------------------------------------
+
+export const MOVEMENT_TYPES = [
+  'opening',
+  'purchase',
+  'sale',
+  'adjustment',
+  'damage',
+  'expiry',
+  'loss',
+] as const;
+export type MovementType = (typeof MOVEMENT_TYPES)[number];
+
+/** Current stock of a product at a branch, plus its weighted-average cost (ADR-008). */
+export const inventoryBalances = pgTable(
+  'inventory_balances',
+  {
+    organizationId: uuid('organization_id').notNull(),
+    branchId: uuid('branch_id').notNull(),
+    productId: uuid('product_id').notNull(),
+    /** May go negative when offline sales oversell (ADR-005); flagged on the sale. */
+    quantity: numeric('quantity', { precision: 14, scale: 3 })
+      .notNull()
+      .default('0'),
+    /** Weighted-average unit cost; null until a stock-in with a cost is recorded. */
+    avgCost: numeric('avg_cost', { precision: 14, scale: 4 }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({
+      name: 'inventory_balances_pkey',
+      columns: [t.branchId, t.productId],
+    }),
+    foreignKey({
+      name: 'inventory_balances_branch_fk',
+      columns: [t.organizationId, t.branchId],
+      foreignColumns: [branches.organizationId, branches.id],
+    }),
+    foreignKey({
+      name: 'inventory_balances_product_fk',
+      columns: [t.organizationId, t.productId],
+      foreignColumns: [products.organizationId, products.id],
+    }),
+    index('inventory_balances_org_branch_idx').on(t.organizationId, t.branchId),
+    check('inventory_balances_avg_cost_check', sql`${t.avgCost} >= 0`),
+  ],
+);
+
+/** Idempotency record for a stock adjustment batch submitted by a device or user. */
+export const stockAdjustments = pgTable(
+  'stock_adjustments',
+  {
+    id: id(),
+    organizationId: uuid('organization_id').notNull(),
+    branchId: uuid('branch_id').notNull(),
+    clientOperationId: uuid('client_operation_id').notNull(),
+    payloadHash: text('payload_hash').notNull(),
+    actorUserId: uuid('actor_user_id')
+      .notNull()
+      .references(() => users.id),
+    note: text('note'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('stock_adjustments_client_op_unique').on(
+      t.organizationId,
+      t.clientOperationId,
+    ),
+    foreignKey({
+      name: 'stock_adjustments_branch_fk',
+      columns: [t.organizationId, t.branchId],
+      foreignColumns: [branches.organizationId, branches.id],
+    }),
+  ],
+);
+
+export const stockMovements = pgTable(
+  'stock_movements',
+  {
+    id: id(),
+    organizationId: uuid('organization_id').notNull(),
+    branchId: uuid('branch_id').notNull(),
+    productId: uuid('product_id').notNull(),
+    type: text('type', { enum: MOVEMENT_TYPES }).notNull(),
+    quantityDelta: numeric('quantity_delta', {
+      precision: 14,
+      scale: 3,
+    }).notNull(),
+    /** Cost per unit for stock-in, or the average cost at the time for stock-out. */
+    unitCost: numeric('unit_cost', { precision: 14, scale: 4 }),
+    /** Balance after this movement, for easy history display. */
+    quantityAfter: numeric('quantity_after', {
+      precision: 14,
+      scale: 3,
+    }).notNull(),
+    sourceType: text('source_type', { enum: ['sale', 'adjustment'] }).notNull(),
+    sourceId: uuid('source_id').notNull(),
+    reason: text('reason'),
+    actorUserId: uuid('actor_user_id').references(() => users.id),
+    deviceId: uuid('device_id'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'stock_movements_branch_fk',
+      columns: [t.organizationId, t.branchId],
+      foreignColumns: [branches.organizationId, branches.id],
+    }),
+    foreignKey({
+      name: 'stock_movements_product_fk',
+      columns: [t.organizationId, t.productId],
+      foreignColumns: [products.organizationId, products.id],
+    }),
+    index('stock_movements_branch_product_idx').on(
+      t.branchId,
+      t.productId,
+      t.id,
+    ),
+    index('stock_movements_source_idx').on(t.sourceType, t.sourceId),
+    check(
+      'stock_movements_type_check',
+      sql`${t.type} in ('opening', 'purchase', 'sale', 'adjustment', 'damage', 'expiry', 'loss')`,
+    ),
+    check('stock_movements_nonzero_check', sql`${t.quantityDelta} <> 0`),
+    check(
+      'stock_movements_sign_check',
+      sql`(${t.type} in ('opening', 'purchase') and ${t.quantityDelta} > 0)
+        or (${t.type} in ('sale', 'damage', 'expiry', 'loss') and ${t.quantityDelta} < 0)
+        or ${t.type} = 'adjustment'`,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Sales (scratchpad §5.2, ADR-005/006/007)
+// ---------------------------------------------------------------------------
+
+export const sales = pgTable(
+  'sales',
+  {
+    id: id(),
+    organizationId: uuid('organization_id').notNull(),
+    branchId: uuid('branch_id').notNull(),
+    deviceId: uuid('device_id')
+      .notNull()
+      .references(() => devices.id),
+    /** Client-generated UUID: the idempotency key (unique per shop). */
+    clientTransactionId: uuid('client_transaction_id').notNull(),
+    /** SHA-256 of the canonical request: a retry must carry the same sale. */
+    payloadHash: text('payload_hash').notNull(),
+    /** Device-generated, e.g. B01-D02-000123 (ADR-007). */
+    receiptNumber: text('receipt_number').notNull(),
+    cashierMembershipId: uuid('cashier_membership_id').notNull(),
+    cashierUserId: uuid('cashier_user_id')
+      .notNull()
+      .references(() => users.id),
+    status: text('status', { enum: ['completed', 'voided'] })
+      .notNull()
+      .default('completed'),
+    currencyCode: text('currency_code').notNull(),
+    subtotal: numeric('subtotal', { precision: 14, scale: 2 }).notNull(),
+    discountTotal: numeric('discount_total', {
+      precision: 14,
+      scale: 2,
+    }).notNull(),
+    taxTotal: numeric('tax_total', { precision: 14, scale: 2 }).notNull(),
+    grandTotal: numeric('grand_total', { precision: 14, scale: 2 }).notNull(),
+    paidTotal: numeric('paid_total', { precision: 14, scale: 2 }).notNull(),
+    changeDue: numeric('change_due', { precision: 14, scale: 2 }).notNull(),
+    /** Review flags raised at upload (ADR-005): price_mismatch, negative_stock, ... */
+    flags: text('flags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** When the sale happened on the device. Reports use this. */
+    soldAt: timestamp('sold_at', { withTimezone: true }).notNull(),
+    /** When the server accepted it. */
+    receivedAt: timestamp('received_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique('sales_client_txn_unique').on(
+      t.organizationId,
+      t.clientTransactionId,
+    ),
+    unique('sales_receipt_unique').on(t.organizationId, t.receiptNumber),
+    unique('sales_org_id_unique').on(t.organizationId, t.id),
+    foreignKey({
+      name: 'sales_branch_fk',
+      columns: [t.organizationId, t.branchId],
+      foreignColumns: [branches.organizationId, branches.id],
+    }),
+    foreignKey({
+      name: 'sales_cashier_membership_fk',
+      columns: [t.organizationId, t.cashierMembershipId],
+      foreignColumns: [memberships.organizationId, memberships.id],
+    }),
+    index('sales_org_branch_sold_idx').on(
+      t.organizationId,
+      t.branchId,
+      t.soldAt,
+    ),
+    index('sales_org_cashier_sold_idx').on(
+      t.organizationId,
+      t.cashierUserId,
+      t.soldAt,
+    ),
+    check('sales_status_check', sql`${t.status} in ('completed', 'voided')`),
+    check(
+      'sales_amounts_check',
+      sql`${t.subtotal} >= 0 and ${t.discountTotal} >= 0 and ${t.taxTotal} >= 0
+        and ${t.grandTotal} >= 0 and ${t.paidTotal} >= 0 and ${t.changeDue} >= 0
+        and ${t.grandTotal} = ${t.subtotal} - ${t.discountTotal} + ${t.taxTotal}
+        and ${t.paidTotal} = ${t.grandTotal}`,
+    ),
+  ],
+);
+
+/** Snapshot of what was sold (scratchpad §14.9): later product edits never change old sales. */
+export const saleItems = pgTable(
+  'sale_items',
+  {
+    id: id(),
+    organizationId: uuid('organization_id').notNull(),
+    saleId: uuid('sale_id').notNull(),
+    lineNo: integer('line_no').notNull(),
+    productId: uuid('product_id').notNull(),
+    productName: text('product_name').notNull(),
+    sku: text('sku'),
+    barcode: text('barcode'),
+    unit: text('unit').notNull(),
+    quantity: numeric('quantity', { precision: 14, scale: 3 }).notNull(),
+    unitPrice: numeric('unit_price', { precision: 14, scale: 2 }).notNull(),
+    /** The shop's catalogue price when the sale reached the server (for price_mismatch review). */
+    catalogPrice: numeric('catalog_price', {
+      precision: 14,
+      scale: 2,
+    }).notNull(),
+    /** Weighted-average cost at sale time; null when unknown (no costed stock-in yet). */
+    unitCost: numeric('unit_cost', { precision: 14, scale: 4 }),
+    amountEntered: numeric('amount_entered', { precision: 14, scale: 2 }),
+    subtotal: numeric('subtotal', { precision: 14, scale: 2 }).notNull(),
+    discountAmount: numeric('discount_amount', {
+      precision: 14,
+      scale: 2,
+    }).notNull(),
+    taxAmount: numeric('tax_amount', { precision: 14, scale: 2 }).notNull(),
+    lineTotal: numeric('line_total', { precision: 14, scale: 2 }).notNull(),
+  },
+  (t) => [
+    unique('sale_items_line_unique').on(t.saleId, t.lineNo),
+    foreignKey({
+      name: 'sale_items_sale_fk',
+      columns: [t.organizationId, t.saleId],
+      foreignColumns: [sales.organizationId, sales.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'sale_items_product_fk',
+      columns: [t.organizationId, t.productId],
+      foreignColumns: [products.organizationId, products.id],
+    }),
+    index('sale_items_product_idx').on(t.organizationId, t.productId),
+    check(
+      'sale_items_amounts_check',
+      sql`${t.quantity} > 0 and ${t.unitPrice} >= 0 and ${t.discountAmount} >= 0
+        and ${t.discountAmount} <= ${t.subtotal}
+        and ${t.lineTotal} = ${t.subtotal} - ${t.discountAmount} + ${t.taxAmount}`,
+    ),
+  ],
+);
+
+export const salePayments = pgTable(
+  'sale_payments',
+  {
+    id: id(),
+    organizationId: uuid('organization_id').notNull(),
+    saleId: uuid('sale_id').notNull(),
+    method: text('method', { enum: ['cash'] }).notNull(),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    tendered: numeric('tendered', { precision: 14, scale: 2 }).notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'sale_payments_sale_fk',
+      columns: [t.organizationId, t.saleId],
+      foreignColumns: [sales.organizationId, sales.id],
+    }).onDelete('cascade'),
+    index('sale_payments_sale_idx').on(t.saleId),
+    check('sale_payments_method_check', sql`${t.method} in ('cash')`),
+    check(
+      'sale_payments_amount_check',
+      sql`${t.amount} > 0 and ${t.tendered} >= ${t.amount}`,
+    ),
+  ],
+);
