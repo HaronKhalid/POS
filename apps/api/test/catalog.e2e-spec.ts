@@ -13,6 +13,7 @@ describe('Catalogue (e2e)', () => {
   let other: Owner;
   let cashierToken: string;
   let managerToken: string;
+  let deviceKey: string;
 
   const org = (path: string, o: Owner = owner) =>
     `/api/v1/organizations/${o.orgId}${path}`;
@@ -30,6 +31,7 @@ describe('Catalogue (e2e)', () => {
       .set(bearer(owner.accessToken))
       .send({ branchId: owner.mainBranchId, name: 'Counter' })
       .expect(201);
+    deviceKey = dev.body.deviceKey;
     const signIn = async (roleKey: string, pin: string) => {
       const m = await t
         .http()
@@ -577,6 +579,21 @@ describe('Catalogue (e2e)', () => {
       expect(res.body.products.length).toBeGreaterThan(0);
       for (const p of res.body.products)
         expect(p).not.toHaveProperty('purchaseCost');
+    });
+
+    it("a device pulls its own shop's feed with its key, never cost", async () => {
+      const res = await t
+        .http()
+        .get('/api/v1/device/sync/catalog')
+        .query({ since: 0, limit: 1000 })
+        .set('x-device-key', deviceKey)
+        .expect(200);
+      const names = res.body.products.map((p: { name: string }) => p.name);
+      expect(names).toContain('Milk 1L');
+      expect(names).not.toContain('Their milk');
+      for (const p of res.body.products)
+        expect(p).not.toHaveProperty('purchaseCost');
+      await t.http().get('/api/v1/device/sync/catalog').expect(401);
     });
   });
 });

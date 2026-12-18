@@ -29,6 +29,8 @@ Product fields: `id, name, sku, categoryId, unit, decimalQuantity, sellingPrice,
 
 ## Offline cache feed (Android)
 
+Devices use `GET /api/v1/device/sync/catalog?since=&limit=` with `X-Device-Key` (same response, never cost). The member route below is the same feed for signed-in staff.
+
 `GET /sync/catalog?since=<cursor>&limit=<≤1000>` (`products.view`) →
 `{ products: [...], categories: [...], cursor, hasMore }`
 
