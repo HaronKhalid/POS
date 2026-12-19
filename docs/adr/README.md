@@ -13,5 +13,7 @@ One short record per significant decision. Status: Proposed → Accepted → Sup
 | [007](007-receipt-numbering.md) | Receipt numbers = branch + device + per-device sequence | Accepted |
 | [008](008-inventory-costing.md) | Weighted-average inventory costing | Accepted |
 | [009](009-data-access-auth-and-access-control.md) | Drizzle, @nestjs/authentication, deny-by-default access guard | Accepted |
+| [010](010-udhaar-ledger-and-balances.md) | Udhaar ledger: append-only rows, balance maintained in the same transaction | Accepted |
+| [011](011-business-days-cash-book-and-refund-dating.md) | Business days in the shop timezone; cash book; refunds count when made | Accepted |
 
 Template: Context · Decision · Alternatives · Consequences · Date/Status.

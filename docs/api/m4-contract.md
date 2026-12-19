@@ -262,3 +262,57 @@ All take `branchId?` and `from`/`to` ISO datetimes. The server buckets by the sh
 
 ## Contract changes
 - 2026-12-19: initial version.
+- 2026-12-19 (backend): as built, see `docs/api/m4.md`. Differences and clarifications:
+  1. **Paths:** confirmed as the web portal assumes. Reports, the inventory summary and refunds are under `/organizations/:organizationId/…` (`reports/dashboard`, `reports/sales`, `reports/sales.csv`, `inventory/summary`, `sales/:saleId/refund`). `cashierDiscountLimitPct` is a decimal string (`"5.00"`). `compare.netSalesChangePct` (and `grossMarginPct`) is `null` when there is nothing to compare with.
+  2. **Phone + PIN:** the phone is matched against `memberships.phone`, a normalised copy of the member's phone kept per shop. This is what makes "unique among active members" a database rule (a duplicate gets 409). A malformed phone also gets the same 401 `Invalid phone or PIN`. When signing in by phone, a lockout (429) is shown only to a member allowed on this device's branch.
+  3. **New permission keys** (besides those in §3–§5):
+     - `customers.adjust` (owner only): needed for ledger `adjustment`s ("owner only" expressed as a key).
+     - `sales.discount_unlimited` (owner, manager): a discount above `cashierDiscountLimitPct` by someone without this key is flagged `discount_over_limit`.
+     - A sale with any discount by someone without `sales.discount` gets both `discount_not_permitted` (as before) and `discount_over_limit`.
+     - Cashiers also get `cash.record_counter`, so managers do too (roles stay strict subsets).
+  4. **Customers:**
+     - `PUT /customers/:id`: omitted fields are kept and `null` clears them. Optional `status: active|archived`. Answers 200 with the customer.
+     - `GET /customers` has an extra `status=active|archived|all` filter (default `active`). `totals` cover the active customers.
+     - Statement `from` and `to` are dates (`YYYY-MM-DD`, shop timezone). The default is the last 30 days. Rows carry a running `balance`; the answer adds `totalGave`, `totalGot` and `organization`.
+  5. **Ledger entries:**
+     - `POST /customers/:id/ledger` takes an optional `branchId` (which drawer). It is required when the caller can access more than one branch.
+     - The answer is 201 `{status: accepted|duplicate, id, balance, flags}`. The same id with different content is 409.
+     - `occurredAt` more than 5 minutes ahead gets the flag `clock_skew`.
+  6. **Cash lent on udhaar:** a `manual_credit` with `method: cash` is money out of the drawer. The cash book shows it as `udhaarGivenCash` and counts it in `moneyOut`; without this the drawer would never balance.
+  7. **Cash book:**
+     - The example's `expectedInDrawer` (41310.00) leaves out its own `cashRefunds`. The server follows the formula: 5000 + 43560 − 7565 = **40995.00**.
+     - Only drawer entries count in the breakdown fields (`expenses`, …). Extra fields: `ownerAdded`, `udhaarGivenCash` and `bank: {in, out}`.
+     - `cashSales` counts every sale of the day, voided ones included; voids and refunds come back out through `cashRefunds` (on the day of the refund).
+     - Entry `kind` is `cash_entry | customer_payment | customer_credit | refund`. Each entry also has `type`, `source`, `note` and `flags`.
+  8. **Day close:**
+     - `opening` is `leftInDrawer` of the **latest earlier** close of the branch (not only yesterday's).
+     - `denominations` takes `5000, 1000, 500, 100, 75, 50, 20, 10` (counts) plus `coins` (money). If any are given they must add up to `counted` (400 otherwise).
+     - `leftInDrawer` ≤ `counted`. A future date is 400.
+     - A difference without a `reason` is 400 online. From a phone (`day.close` op) it is accepted with the flag `reason_missing`, because the phone could not see other phones' sales.
+     - The POST answer adds `status: accepted|duplicate` to the close. A second close of the same day is 409.
+  9. **Refunds:**
+     - Money back goes to the khata first (up to the udhaar still unpaid on that bill), then cash.
+     - Concurrent or repeated refunds of an already fully refunded sale get 409. Asking for more than is left gets 400.
+     - A refund on a closed day is flagged `after_close`.
+     - `refunds[]` items also carry `cashAmount`, `udhaarAmount`, `flags` and `items[{lineNo, quantity, amount}]`. Sale lines carry `refundedQuantity` and `refundedAmount`, and the sale carries `refundedTotal`.
+  10. **Sale upload:**
+      - At most one udhaar payment per sale. Its `tendered` may be left out (= `amount`).
+      - A `clientTransactionId` already used by a khata entry is rejected.
+      - Payments in the sale detail carry `customerId`, and the sale carries `customer {id, name}`.
+  11. **Push:**
+      - `actorMembershipId` is optional for `sale.create`; the cashier comes from the sale.
+      - A malformed op answers `rejected` with `opId` (or `null`).
+      - An unexpected server error fails the whole request (5xx). Every op is idempotent, so retrying the batch is safe.
+  12. **Reports:**
+      - The endpoints need `reports.view_sales`.
+      - Voided sales never count. Refunds count as returns on the day they happen, attributed to the original cashier.
+      - With profit permission there is an extra `profitIncomplete` (some lines have no cost yet).
+      - `byHour` always has 24 entries.
+      - `cashVsUdhaar` ignores `categoryId`, because payments belong to whole bills.
+      - The period is at most one year.
+      - Dashboard: `cashInDrawer` is `null` without `cash.view`, `udhaarToCollect` is `null` without `customers.view`, and `lowStock` is `null` without `inventory.view`.
+      - CSV: UTF-8 with BOM, voided sales included with their status, at most 200 000 lines. Cells starting with tab or CR are escaped too.
+  13. **Inventory summary:** `branchId` is optional (default: all of the caller's branches). "Out" counts only tracked products (a stock row or a minimum set).
+  14. **Another shop's ids:** a `branchId` of another shop is 404 everywhere, even for an all-branches owner.
+  15. **`GET /sales` additions:** `q` (receipt number or udhaar customer name), `cashierUserId` and `status` filters. Items carry `cashierName`, `itemCount` and `paymentMethods`.
+  16. **`GET /device`:** also returns the branch's `address` and `phone`.
