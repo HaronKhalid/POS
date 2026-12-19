@@ -2,13 +2,12 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
-  NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import {
-  assertBranchAccess,
+  assertOwnBranch,
   type MemberContext,
 } from '../../access/member-context.js';
 import { isWholeQuantity } from '../../common/decimal.js';
@@ -19,7 +18,6 @@ import {
   type Tx,
 } from '../../db/database.js';
 import {
-  branches,
   DECIMAL_UNITS,
   inventoryBalances,
   products,
@@ -38,7 +36,7 @@ export interface MovementInput {
   quantityDelta: string;
   /** Cost per unit for stock-in (opening/purchase/positive adjustment); ignored for stock-out. */
   unitCost?: string | null;
-  sourceType: 'sale' | 'adjustment';
+  sourceType: 'sale' | 'adjustment' | 'refund';
   sourceId: string;
   reason?: string | null;
   actorUserId: string | null;
@@ -70,25 +68,6 @@ const OUT_TYPES = new Set<MovementType>(['damage', 'expiry', 'loss']);
 @Injectable()
 export class InventoryService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
-
-  /**
-   * The branch must be one the member may use AND belong to the member's shop. `assertBranchAccess`
-   * alone says yes to any id for all-branch members (owners), which let another shop's or a made-up
-   * branch id reach the stock tables (a 500 from the foreign key on adjustments). 404 either way.
-   */
-  private async assertBranch(member: MemberContext, branchId: string) {
-    assertBranchAccess(member, branchId);
-    const [found] = await this.db
-      .select({ id: branches.id })
-      .from(branches)
-      .where(
-        and(
-          eq(branches.id, branchId),
-          eq(branches.organizationId, member.organizationId),
-        ),
-      );
-    if (!found) throw new NotFoundException('Branch not found');
-  }
 
   /**
    * Appends one movement and updates the balance in the same transaction. The balance row is
@@ -144,7 +123,7 @@ export class InventoryService {
 
   /** Opening stock, purchases, counts and write-offs. Idempotent on clientOperationId. */
   async adjust(member: MemberContext, input: AdjustmentInput) {
-    await this.assertBranch(member, input.branchId);
+    await assertOwnBranch(this.db, member, input.branchId);
     if (
       input.items.some((i) => i.unitCost !== undefined) &&
       !canSeeCost(member)
@@ -264,7 +243,7 @@ export class InventoryService {
 
   /** Stock for a branch, with low-stock flags. Cost only for members who may see it. */
   async balances(member: MemberContext, branchId: string, lowOnly: boolean) {
-    await this.assertBranch(member, branchId);
+    await assertOwnBranch(this.db, member, branchId);
     const rows = await this.db
       .select({
         productId: products.id,
@@ -298,11 +277,52 @@ export class InventoryService {
     return rows.map(({ avgCost, ...r }) => (showCost ? { ...r, avgCost } : r));
   }
 
+  /**
+   * Stock value at weighted-average cost (only positive stock; profit permission only), and counts of
+   * low (at or under minimum, above zero) and out-of-stock (zero or less) tracked products.
+   */
+  async summary(member: MemberContext, branchId?: string) {
+    if (branchId) await assertOwnBranch(this.db, member, branchId);
+    const branchFilter = branchId
+      ? sql`b.id = ${branchId}`
+      : member.allBranches
+        ? sql`true`
+        : member.branchIds.length > 0
+          ? sql`b.id in (${sql.join(
+              member.branchIds.map((id) => sql`${id}::uuid`),
+              sql`, `,
+            )})`
+          : sql`false`;
+    const result = await this.db.execute<{
+      value: string;
+      low: number;
+      out: number;
+    }>(sql`
+      select
+        coalesce(round(sum(greatest(coalesce(ib.quantity, 0), 0) * coalesce(ib.avg_cost, 0)), 2), 0)::numeric(14,2)::text as value,
+        count(*) filter (where coalesce(ib.quantity, 0) > 0 and p.min_stock is not null
+          and ib.quantity <= p.min_stock)::int as low,
+        count(*) filter (where coalesce(ib.quantity, 0) <= 0
+          and (ib.product_id is not null or p.min_stock is not null))::int as out
+      from products p
+      join branches b on b.organization_id = p.organization_id and b.status = 'active' and ${branchFilter}
+      left join inventory_balances ib on ib.branch_id = b.id and ib.product_id = p.id
+      where p.organization_id = ${member.organizationId} and p.status = 'active'`);
+    const row = result.rows[0];
+    return {
+      ...(member.permissions.has('reports.view_profit')
+        ? { stockValueAtCost: row.value }
+        : {}),
+      low: row.low,
+      out: row.out,
+    };
+  }
+
   async movements(
     member: MemberContext,
     q: { branchId: string; productId?: string; before?: string; limit: number },
   ) {
-    await this.assertBranch(member, q.branchId);
+    await assertOwnBranch(this.db, member, q.branchId);
     const rows = await this.db
       .select({
         id: stockMovements.id,

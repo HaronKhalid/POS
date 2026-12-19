@@ -16,14 +16,18 @@ import {
 } from '../../access/access.decorators.js';
 import type { MemberContext } from '../../access/member-context.js';
 import { ASSIGNABLE_ROLES } from '../../access/permissions.js';
-import { nameSchema, phoneSchema, pinSchema } from '../auth/auth.schemas.js';
+import {
+  nameSchema,
+  personPhoneSchema,
+  pinSchema,
+} from '../auth/auth.schemas.js';
 import { MembersService } from './members.service.js';
 
 const branchIds = z.array(z.uuid()).max(99);
 
 const createMemberSchema = z.strictObject({
   fullName: nameSchema,
-  phone: phoneSchema.optional(),
+  phone: personPhoneSchema.optional(),
   roleKey: z.enum(ASSIGNABLE_ROLES),
   pin: pinSchema,
   allBranches: z.boolean().optional(),
@@ -33,7 +37,7 @@ const createMemberSchema = z.strictObject({
 const updateMemberSchema = z
   .strictObject({
     fullName: nameSchema,
-    phone: phoneSchema.nullable(),
+    phone: personPhoneSchema.nullable(),
     roleKey: z.enum(ASSIGNABLE_ROLES),
     status: z.enum(['active', 'disabled']),
     pin: pinSchema,

@@ -62,3 +62,19 @@ export function quantityForAmount(
 }
 
 export const sum = (values: bigint[]) => values.reduce((a, b) => a + b, 0n);
+
+/** Signed money "-250.50" ⇄ -25050n (balances, adjustments). */
+export function toPaisaSigned(value: string): bigint {
+  return value.startsWith('-') ? -toPaisa(value.slice(1)) : toPaisa(value);
+}
+
+/** Half-up rounding of a signed fraction to an integer (away from zero on .5). */
+export function divHalfUpSigned(
+  numerator: bigint,
+  denominator: bigint,
+): bigint {
+  if (denominator <= 0n) throw new Error('denominator must be positive');
+  return numerator < 0n
+    ? -divHalfUp(-numerator, denominator)
+    : divHalfUp(numerator, denominator);
+}

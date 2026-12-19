@@ -32,9 +32,32 @@ describe('permissions', () => {
       'organization.settings.manage',
       'branches.manage',
       'reports.view_profit',
+      'customers.adjust',
     ] as const) {
       expect(SYSTEM_ROLES.manager.permissions).not.toContain(key);
       expect(SYSTEM_ROLES.cashier.permissions).not.toContain(key);
+    }
+  });
+
+  it('M4 keys: cashiers keep customers and the counter drawer, managers close the day', () => {
+    expect(SYSTEM_ROLES.cashier.permissions).toEqual(
+      expect.arrayContaining([
+        'customers.view',
+        'customers.manage',
+        'cash.record_counter',
+      ]),
+    );
+    for (const key of [
+      'cash.view',
+      'cash.record',
+      'cash.close',
+      'customers.credit_limit',
+      'sales.refund',
+      'sales.void',
+      'sales.discount_unlimited',
+    ] as const) {
+      expect(SYSTEM_ROLES.cashier.permissions).not.toContain(key);
+      expect(SYSTEM_ROLES.manager.permissions).toContain(key);
     }
   });
 

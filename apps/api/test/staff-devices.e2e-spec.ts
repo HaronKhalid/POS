@@ -149,6 +149,9 @@ describe('Staff, devices and PIN sign-in (e2e)', () => {
         .expect(200);
       expect(me.body.memberships[0].role.key).toBe('cashier');
       expect(me.body.memberships[0].permissions).toEqual([
+        'cash.record_counter',
+        'customers.manage',
+        'customers.view',
         'inventory.view',
         'products.view',
         'sales.create',

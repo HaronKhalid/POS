@@ -265,7 +265,12 @@ describe('Checkout, stock and sale upload (e2e)', () => {
         lineTotal: '200.00',
       });
       expect(detail.body.payments).toEqual([
-        { method: 'cash', amount: '700.00', tendered: '800.00' },
+        {
+          method: 'cash',
+          amount: '700.00',
+          tendered: '800.00',
+          customerId: null,
+        },
       ]);
     });
 
@@ -403,7 +408,13 @@ describe('Checkout, stock and sale upload (e2e)', () => {
       ]);
       expect(res.body.results[0]).toMatchObject({
         status: 'accepted',
-        flags: ['discount_not_permitted', 'negative_stock', 'price_mismatch'],
+        // M4: a discount without sales.discount is also over the cashier limit.
+        flags: [
+          'discount_not_permitted',
+          'discount_over_limit',
+          'negative_stock',
+          'price_mismatch',
+        ],
       });
       expect(Number((await stock())[sugar])).toBeLessThan(0);
 

@@ -27,6 +27,29 @@ const envSchema = z
       .trim()
       .refine((v) => v !== 'true', 'must name the proxy, not "true"')
       .optional(),
+    /**
+     * Browser origins allowed to call the API with credentials (the owner web app), comma-separated,
+     * e.g. "https://app.example.pk,http://localhost:5173". Empty: no browser origin is allowed.
+     */
+    WEB_ORIGINS: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((o) => o.trim())
+          .filter(Boolean),
+      )
+      .pipe(
+        z.array(
+          z
+            .string()
+            .regex(
+              /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i,
+              'each origin must look like https://host[:port], no path and no wildcard',
+            ),
+        ),
+      ),
   })
   .refine(
     (env) =>

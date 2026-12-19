@@ -8,5 +8,6 @@ import { SalesService } from './sales.service.js';
   imports: [DevicesModule, InventoryModule],
   controllers: [DeviceSalesController, SalesController],
   providers: [SalesService],
+  exports: [SalesService],
 })
 export class SalesModule {}

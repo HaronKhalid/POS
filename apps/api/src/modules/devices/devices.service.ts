@@ -171,8 +171,14 @@ export class DevicesService {
         organizationName: organizations.name,
         currencyCode: organizations.currencyCode,
         timezone: organizations.timezone,
+        address: organizations.address,
+        phone: organizations.phone,
+        receiptFooter: organizations.receiptFooter,
+        cashierDiscountLimitPct: organizations.cashierDiscountLimitPct,
         branchName: branches.name,
         branchCode: branches.code,
+        branchAddress: branches.address,
+        branchPhone: branches.phone,
       })
       .from(branches)
       .innerJoin(organizations, eq(organizations.id, branches.organizationId))
@@ -184,11 +190,17 @@ export class DevicesService {
         name: row.organizationName,
         currencyCode: row.currencyCode,
         timezone: row.timezone,
+        address: row.address,
+        phone: row.phone,
+        receiptFooter: row.receiptFooter,
+        cashierDiscountLimitPct: row.cashierDiscountLimitPct,
       },
       branch: {
         id: device.branchId,
         code: row.branchCode,
         name: row.branchName,
+        address: row.branchAddress,
+        phone: row.branchPhone,
       },
     };
   }

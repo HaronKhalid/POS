@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -15,7 +16,11 @@ import {
   type AssignableRoleKey,
   type PermissionKey,
 } from '../../access/permissions.js';
-import type { Database, Tx } from '../../db/database.js';
+import {
+  isUniqueViolation,
+  type Database,
+  type Tx,
+} from '../../db/database.js';
 import {
   branches,
   membershipBranches,
@@ -115,56 +120,72 @@ export class MembersService {
     const scope = this.resolveScope(actor, input, true);
     const pinHash = await this.hasher.hash(input.pin);
 
-    return this.db.transaction(async (tx) => {
-      await this.assertBranchesActive(
-        tx,
-        actor.organizationId,
-        scope.branchIds,
-      );
-      const roleId = await this.systemRoleId(tx, input.roleKey);
-      const [user] = await tx
-        .insert(users)
-        .values({ fullName: input.fullName, phone: input.phone ?? null })
-        .returning({ id: users.id });
-      const [membership] = await tx
-        .insert(memberships)
-        .values({
-          organizationId: actor.organizationId,
-          userId: user.id,
-          roleId,
-          allBranches: scope.allBranches,
-          pinHash,
-        })
-        .returning({ id: memberships.id });
-      await this.replaceBranches(
-        tx,
-        actor.organizationId,
-        membership.id,
-        scope,
-      );
-      await this.audit.record(
-        {
-          organizationId: actor.organizationId,
-          actorUserId: actor.userId,
-          action: 'membership.created',
-          entityType: 'membership',
-          entityId: membership.id,
-          metadata: {
-            roleKey: input.roleKey,
+    return this.withPhoneConflict(() =>
+      this.db.transaction(async (tx) => {
+        await this.assertBranchesActive(
+          tx,
+          actor.organizationId,
+          scope.branchIds,
+        );
+        const roleId = await this.systemRoleId(tx, input.roleKey);
+        const [user] = await tx
+          .insert(users)
+          .values({ fullName: input.fullName, phone: input.phone ?? null })
+          .returning({ id: users.id });
+        const [membership] = await tx
+          .insert(memberships)
+          .values({
+            organizationId: actor.organizationId,
+            userId: user.id,
+            roleId,
             allBranches: scope.allBranches,
-            branchIds: scope.branchIds,
+            pinHash,
+            phone: input.phone ?? null,
+          })
+          .returning({ id: memberships.id });
+        await this.replaceBranches(
+          tx,
+          actor.organizationId,
+          membership.id,
+          scope,
+        );
+        await this.audit.record(
+          {
+            organizationId: actor.organizationId,
+            actorUserId: actor.userId,
+            action: 'membership.created',
+            entityType: 'membership',
+            entityId: membership.id,
+            metadata: {
+              roleKey: input.roleKey,
+              allBranches: scope.allBranches,
+              branchIds: scope.branchIds,
+            },
           },
-        },
-        tx,
-      );
-      return {
-        membershipId: membership.id,
-        userId: user.id,
-        fullName: input.fullName,
-        roleKey: input.roleKey,
-        ...scope,
-      };
-    });
+          tx,
+        );
+        return {
+          membershipId: membership.id,
+          userId: user.id,
+          fullName: input.fullName,
+          roleKey: input.roleKey,
+          ...scope,
+        };
+      }),
+    );
+  }
+
+  /** Phone + PIN sign-in needs one active member per phone in a shop (M4 §2). */
+  private async withPhoneConflict<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (error) {
+      if (isUniqueViolation(error, 'memberships_org_phone_active_unique'))
+        throw new ConflictException(
+          'Another active employee of this shop already uses this phone number',
+        );
+      throw error;
+    }
   }
 
   async update(
@@ -179,105 +200,108 @@ export class MembersService {
       input.allBranches !== undefined || input.branchIds !== undefined;
     const pinHash = input.pin ? await this.hasher.hash(input.pin) : undefined;
 
-    const result = await this.db.transaction(async (tx) => {
-      const [target] = await tx
-        .select({
-          userId: memberships.userId,
-          roleKey: roles.key,
-          allBranches: memberships.allBranches,
-          status: memberships.status,
-        })
-        .from(memberships)
-        .innerJoin(roles, eq(roles.id, memberships.roleId))
-        .where(
-          and(
-            eq(memberships.id, membershipId),
-            eq(memberships.organizationId, actor.organizationId),
-          ),
-        )
-        .for('update', { of: memberships });
-      if (!target) throw new NotFoundException('Employee not found');
+    const result = await this.withPhoneConflict(() =>
+      this.db.transaction(async (tx) => {
+        const [target] = await tx
+          .select({
+            userId: memberships.userId,
+            roleKey: roles.key,
+            allBranches: memberships.allBranches,
+            status: memberships.status,
+          })
+          .from(memberships)
+          .innerJoin(roles, eq(roles.id, memberships.roleId))
+          .where(
+            and(
+              eq(memberships.id, membershipId),
+              eq(memberships.organizationId, actor.organizationId),
+            ),
+          )
+          .for('update', { of: memberships });
+        if (!target) throw new NotFoundException('Employee not found');
 
-      const targetBranches = await tx
-        .select({ branchId: membershipBranches.branchId })
-        .from(membershipBranches)
-        .where(eq(membershipBranches.membershipId, membershipId));
-      this.assertCanManage(
-        actor,
-        target.roleKey,
-        target.allBranches,
-        targetBranches.map((b) => b.branchId),
-      );
-
-      let scope: { allBranches: boolean; branchIds: string[] } | undefined;
-      if (changesScope) {
-        scope = this.resolveScope(actor, input, true);
-        await this.assertBranchesActive(
-          tx,
-          actor.organizationId,
-          scope.branchIds,
+        const targetBranches = await tx
+          .select({ branchId: membershipBranches.branchId })
+          .from(membershipBranches)
+          .where(eq(membershipBranches.membershipId, membershipId));
+        this.assertCanManage(
+          actor,
+          target.roleKey,
+          target.allBranches,
+          targetBranches.map((b) => b.branchId),
         );
-        await this.replaceBranches(
-          tx,
-          actor.organizationId,
-          membershipId,
-          scope,
-        );
-      }
 
-      await tx
-        .update(memberships)
-        .set({
-          ...(input.roleKey
-            ? { roleId: await this.systemRoleId(tx, input.roleKey) }
-            : {}),
-          ...(input.status ? { status: input.status } : {}),
-          ...(scope ? { allBranches: scope.allBranches } : {}),
-          ...(pinHash
-            ? { pinHash, pinFailedAttempts: 0, pinLockedUntil: null }
-            : {}),
-          updatedAt: new Date(),
-        })
-        .where(eq(memberships.id, membershipId));
+        let scope: { allBranches: boolean; branchIds: string[] } | undefined;
+        if (changesScope) {
+          scope = this.resolveScope(actor, input, true);
+          await this.assertBranchesActive(
+            tx,
+            actor.organizationId,
+            scope.branchIds,
+          );
+          await this.replaceBranches(
+            tx,
+            actor.organizationId,
+            membershipId,
+            scope,
+          );
+        }
 
-      if (input.fullName !== undefined || input.phone !== undefined) {
         await tx
-          .update(users)
+          .update(memberships)
           .set({
-            ...(input.fullName !== undefined
-              ? { fullName: input.fullName }
+            ...(input.roleKey
+              ? { roleId: await this.systemRoleId(tx, input.roleKey) }
+              : {}),
+            ...(input.status ? { status: input.status } : {}),
+            ...(scope ? { allBranches: scope.allBranches } : {}),
+            ...(pinHash
+              ? { pinHash, pinFailedAttempts: 0, pinLockedUntil: null }
               : {}),
             ...(input.phone !== undefined ? { phone: input.phone } : {}),
             updatedAt: new Date(),
           })
-          .where(eq(users.id, target.userId));
-      }
+          .where(eq(memberships.id, membershipId));
 
-      await this.audit.record(
-        {
-          organizationId: actor.organizationId,
-          actorUserId: actor.userId,
-          action: 'membership.updated',
-          entityType: 'membership',
-          entityId: membershipId,
-          metadata: {
-            fields: Object.keys(input).filter((k) => k !== 'pin'),
-            pinReset: !!pinHash,
-            ...(input.roleKey
-              ? { fromRole: target.roleKey, toRole: input.roleKey }
-              : {}),
-            ...(input.status
-              ? { fromStatus: target.status, toStatus: input.status }
-              : {}),
-            ...(scope
-              ? { allBranches: scope.allBranches, branchIds: scope.branchIds }
-              : {}),
+        if (input.fullName !== undefined || input.phone !== undefined) {
+          await tx
+            .update(users)
+            .set({
+              ...(input.fullName !== undefined
+                ? { fullName: input.fullName }
+                : {}),
+              ...(input.phone !== undefined ? { phone: input.phone } : {}),
+              updatedAt: new Date(),
+            })
+            .where(eq(users.id, target.userId));
+        }
+
+        await this.audit.record(
+          {
+            organizationId: actor.organizationId,
+            actorUserId: actor.userId,
+            action: 'membership.updated',
+            entityType: 'membership',
+            entityId: membershipId,
+            metadata: {
+              fields: Object.keys(input).filter((k) => k !== 'pin'),
+              pinReset: !!pinHash,
+              ...(input.roleKey
+                ? { fromRole: target.roleKey, toRole: input.roleKey }
+                : {}),
+              ...(input.status
+                ? { fromStatus: target.status, toStatus: input.status }
+                : {}),
+              ...(scope
+                ? { allBranches: scope.allBranches, branchIds: scope.branchIds }
+                : {}),
+            },
           },
-        },
-        tx,
-      );
-      return { userId: target.userId };
-    });
+          tx,
+        );
+        return { userId: target.userId };
+      }),
+    );
 
     // Disabling or downgrading someone ends their sessions everywhere (access tokens expire within 15 minutes).
     if (input.status === 'disabled' || input.roleKey)
