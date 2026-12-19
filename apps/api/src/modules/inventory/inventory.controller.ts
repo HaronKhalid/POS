@@ -47,6 +47,8 @@ const balancesSchema = z.object({
   lowOnly: z.stringbool().default(false),
 });
 
+const summarySchema = z.object({ branchId: z.uuid().optional() });
+
 const movementsSchema = z.object({
   branchId: z.uuid(),
   productId: z.uuid().optional(),
@@ -65,6 +67,16 @@ export class InventoryController {
     @Query({ schema: balancesSchema }) q: z.infer<typeof balancesSchema>,
   ) {
     return this.inventory.balances(member, q.branchId, q.lowOnly);
+  }
+
+  /** `{stockValueAtCost? (reports.view_profit), low, out}` for one branch or all the caller's branches. */
+  @Get('summary')
+  @RequirePermission('inventory.view')
+  summary(
+    @CurrentMember() member: MemberContext,
+    @Query({ schema: summarySchema }) q: z.infer<typeof summarySchema>,
+  ) {
+    return this.inventory.summary(member, q.branchId);
   }
 
   @Get('movements')
