@@ -10,6 +10,7 @@
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "dev:api": "pnpm --filter @dt-pos/api start:dev",
+    "dev:web": "pnpm --filter @dt-pos/web dev",
     "build": "pnpm -r --if-present build",
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",

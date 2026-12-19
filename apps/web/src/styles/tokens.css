@@ -1,0 +1,39 @@
+/* Design tokens: docs/api/m4-contract.md §1. */
+:root {
+  --green-900: #0b3d2e;
+  --green-800: #0d5241;
+  --green-700: #0f6e56;
+  --green-500: #3c9a7f;
+  --green-300: #9ccfbd;
+  --green-100: #e3f1ea;
+  --amber-500: #e3a72f;
+  --amber-800: #7a5410;
+  --amber-100: #fbf0dc;
+  --red-700: #b42318;
+  --red-100: #fde8e6;
+  --blue-100: #e4eef9;
+  --blue-800: #1d4e89;
+
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --surface-2: #f8f9f7;
+  --border: #e4e6e1;
+  --ink: #111a16;
+  --ink-2: #5e6b64;
+  --ink-3: #8a958f;
+  --grid: #eceee9;
+
+  --primary: var(--green-700);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'Menlo', monospace;
+
+  --shadow: 0 1px 2px rgb(17 26 22 / 6%);
+  --shadow-lg: 0 12px 32px rgb(17 26 22 / 18%);
+
+  --sidebar-w: 248px;
+}

@@ -1,0 +1,36 @@
+/* Receipt printing: only the .print-root portal prints, at the chosen paper width. */
+@page receipt58 {
+  size: 58mm auto;
+  margin: 0;
+}
+@page receipt80 {
+  size: 80mm auto;
+  margin: 0;
+}
+
+.print-root {
+  display: none;
+}
+
+@media print {
+  body > #root {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .print-root {
+    display: block;
+  }
+  .print-root.w58 {
+    page: receipt58;
+  }
+  .print-root.w80 {
+    page: receipt80;
+  }
+  .print-root .receipt {
+    border: 0;
+    padding: 2mm 3mm;
+    margin: 0;
+  }
+}
