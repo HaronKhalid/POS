@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Debug builds may talk to a local development API over plain HTTP. Release builds may not. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- Debug builds may talk to a local development API over plain HTTP. Release builds may not
+     (main manifest: usesCleartextTraffic="false", which also covers Android 8.x where the default
+     still allowed cleartext; minSdk is 26). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
-        android:usesCleartextTraffic="true" />
+        android:usesCleartextTraffic="true"
+        tools:replace="android:usesCleartextTraffic" />
 </manifest>

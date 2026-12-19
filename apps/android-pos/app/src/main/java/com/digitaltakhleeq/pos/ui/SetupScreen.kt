@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 /** First run: the owner signs in once and registers this phone to a branch. */
 @Composable
 fun SetupScreen(onDone: () -> Unit) {
+    SecureScreen() // owner password and the one-time device key pass through this screen
     val c = LocalContext.current.container
     val setup = remember { DeviceSetup(c.api, c.store) }
     val scope = rememberCoroutineScope()
