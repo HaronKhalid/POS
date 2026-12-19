@@ -1,0 +1,39 @@
+# Weekly dependency updates, grouped so a solo developer gets a few PRs, not dozens.
+# Security updates (Dependabot alerts) are opened as soon as an advisory appears, independent of this schedule:
+# enable them in Settings → Code security → Dependabot alerts + security updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      nestjs:
+        patterns: ["@nestjs/*"]
+      dev-tooling:
+        dependency-type: development
+      runtime:
+        dependency-type: production
+
+  - package-ecosystem: gradle
+    directory: /apps/android-pos
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      androidx-and-compose:
+        patterns: ["androidx.*", "org.jetbrains.kotlin*", "com.google.devtools.ksp*"]
+      everything-else:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]

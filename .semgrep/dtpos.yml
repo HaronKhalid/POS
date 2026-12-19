@@ -1,0 +1,64 @@
+# Project rules: the mistakes this codebase must never make (docs/security/review-checklist.md).
+rules:
+  - id: dtpos-no-number-for-money
+    languages: [typescript]
+    severity: ERROR
+    message: Money and quantities are decimal strings or BigInt paisa (ADR-006), never parseFloat/Number().
+    paths:
+      include: ["apps/api/src/**"]
+    pattern-either:
+      - pattern: parseFloat(...)
+      - pattern: Number($X.amount)
+      - pattern: Number($X.price)
+      - pattern: Number($X.total)
+
+  - id: dtpos-raw-sql-string-interpolation
+    languages: [typescript]
+    severity: ERROR
+    message: Never build SQL by string concatenation; use Drizzle's sql`` template (parameterised) or the query builder.
+    paths:
+      include: ["apps/api/src/**"]
+    pattern-either:
+      - pattern: sql.raw(`...${$X}...`)
+      - pattern: $DB.execute(`...${$X}...`)
+      - pattern: $C.query(`...${$X}...`)
+
+  - id: dtpos-no-cors-wildcard
+    languages: [typescript]
+    severity: ERROR
+    message: CORS must use the WEB_ORIGINS allowlist, never enableCors() without an origin list or origin true/'*'.
+    paths:
+      include: ["apps/api/src/**"]
+    pattern-either:
+      - pattern: $APP.enableCors()
+      - pattern: "$APP.enableCors({..., origin: true, ...})"
+      - pattern: "$APP.enableCors({..., origin: '*', ...})"
+
+  - id: dtpos-no-logging-secrets
+    languages: [typescript]
+    severity: ERROR
+    message: Do not log PINs, passwords, tokens or device keys.
+    paths:
+      include: ["apps/api/src/**"]
+    patterns:
+      - pattern-either:
+          - pattern: $L.$M(..., <... $X.pin ...>, ...)
+          - pattern: $L.$M(..., <... $X.password ...>, ...)
+          - pattern: $L.$M(..., <... $X.refreshToken ...>, ...)
+          - pattern: $L.$M(..., <... $X.deviceKey ...>, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(log|error|warn|debug|verbose|info)$
+      - pattern-not-inside: $H.hash(...)
+
+  - id: dtpos-android-no-log-secrets
+    languages: [kotlin]
+    severity: ERROR
+    message: Never log PINs, passwords, tokens or the device key on the phone (logcat is readable over adb).
+    paths:
+      include: ["apps/android-pos/**"]
+    pattern-either:
+      - pattern: Log.$F(..., <... pin ...>, ...)
+      - pattern: Log.$F(..., <... password ...>, ...)
+      - pattern: Log.$F(..., <... deviceKey ...>, ...)
+      - pattern: Log.$F(..., <... refreshToken ...>, ...)
