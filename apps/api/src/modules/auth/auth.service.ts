@@ -10,6 +10,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Database } from '../../db/database.js';
 import { isUniqueViolation } from '../../db/database.js';
+import { normalizePhone } from '../../common/phone.js';
 import {
   branches,
   membershipBranches,
@@ -76,6 +77,7 @@ export class AuthService {
           userId: user.id,
           roleId: ownerRole.id,
           allBranches: true,
+          phone: input.phone ?? null,
         });
         await this.audit.record(
           {
@@ -125,10 +127,17 @@ export class AuthService {
 
   /**
    * Cashier switch on a registered device (ADR-004). The device key proves which shop and branch;
-   * the PIN proves which member. Five wrong PINs lock that member for 15 minutes.
+   * the PIN proves which member, found by `membershipId` (tap a name) or by phone (M4 §2).
+   * Five wrong PINs lock that member for 15 minutes.
+   *
+   * By phone, an unknown or malformed phone, a wrong PIN and a member of another branch all get the
+   * same 401 after the same single PIN-hash check, so the answer never reveals who works here.
    */
   async pinLogin(deviceKey: string | undefined, input: PinLoginInput) {
     const device = await this.deviceKeys.authenticate(deviceKey);
+    const byPhone = 'phone' in input;
+    const phone = byPhone ? normalizePhone(input.phone) : null;
+    const failure = byPhone ? 'Invalid phone or PIN' : 'Invalid PIN';
 
     const [member] = await this.db
       .select({
@@ -150,7 +159,10 @@ export class AuthService {
       )
       .where(
         and(
-          eq(memberships.id, input.membershipId),
+          'membershipId' in input
+            ? eq(memberships.id, input.membershipId)
+            : // A malformed phone matches nobody (the dummy hash check below still runs).
+              eq(memberships.phone, phone ?? '-'),
           eq(memberships.organizationId, device.organizationId),
           eq(memberships.status, 'active'),
           eq(users.status, 'active'),
@@ -160,7 +172,9 @@ export class AuthService {
     const eligible =
       !!member?.pinHash &&
       (member.allBranches || member.branchId === device.branchId);
-    if (member?.lockedUntil && member.lockedUntil > new Date()) {
+    // By phone, a lock is only revealed to someone who could sign in on this device.
+    const showLock = byPhone ? eligible : true;
+    if (showLock && member?.lockedUntil && member.lockedUntil > new Date()) {
       throw new HttpException(
         {
           message: 'Too many wrong PINs. Try again later.',
@@ -177,7 +191,7 @@ export class AuthService {
     if (!eligible || !valid) {
       if (member && eligible)
         await this.recordPinFailure(member.membershipId, device);
-      throw new UnauthorizedException('Invalid PIN');
+      throw new UnauthorizedException(failure);
     }
 
     await this.db

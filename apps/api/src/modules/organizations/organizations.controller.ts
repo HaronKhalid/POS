@@ -6,13 +6,29 @@ import {
   RequirePermission,
 } from '../../access/access.decorators.js';
 import type { MemberContext } from '../../access/member-context.js';
-import { nameSchema, phoneSchema } from '../auth/auth.schemas.js';
+import { moneySchema } from '../../common/decimal.js';
+import {
+  nameSchema,
+  personPhoneSchema,
+  phoneSchema,
+} from '../auth/auth.schemas.js';
 import { OrganizationsService } from './organizations.service.js';
 
 const atLeastOne = (v: object) => Object.keys(v).length > 0;
 
 const updateOrgSchema = z
-  .strictObject({ name: nameSchema })
+  .strictObject({
+    name: nameSchema,
+    /** Printed on receipts. */
+    address: z.string().trim().min(1).max(300).nullable(),
+    phone: personPhoneSchema.nullable(),
+    receiptFooter: z.string().trim().max(200),
+    /** "5" or "7.5": a share of the bill, 0–100. */
+    cashierDiscountLimitPct: moneySchema.refine(
+      (v) => Number.parseInt(v, 10) < 100 || v === '100.00',
+      'Must be between 0 and 100',
+    ),
+  })
   .partial()
   .refine(atLeastOne, 'Nothing to update');
 const createBranchSchema = z.strictObject({

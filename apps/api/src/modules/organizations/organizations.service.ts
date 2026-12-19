@@ -20,6 +20,10 @@ const orgColumns = {
   name: organizations.name,
   currencyCode: organizations.currencyCode,
   timezone: organizations.timezone,
+  address: organizations.address,
+  phone: organizations.phone,
+  receiptFooter: organizations.receiptFooter,
+  cashierDiscountLimitPct: organizations.cashierDiscountLimitPct,
   status: organizations.status,
   createdAt: organizations.createdAt,
 };
@@ -54,7 +58,16 @@ export class OrganizationsService {
     return org;
   }
 
-  async update(member: MemberContext, changes: { name?: string }) {
+  async update(
+    member: MemberContext,
+    changes: {
+      name?: string;
+      address?: string | null;
+      phone?: string | null;
+      receiptFooter?: string;
+      cashierDiscountLimitPct?: string;
+    },
+  ) {
     return this.db.transaction(async (tx) => {
       const [org] = await tx
         .update(organizations)
@@ -68,7 +81,7 @@ export class OrganizationsService {
           action: 'organization.updated',
           entityType: 'organization',
           entityId: member.organizationId,
-          metadata: { fields: Object.keys(changes) },
+          metadata: { fields: Object.keys(changes), changes },
         },
         tx,
       );
