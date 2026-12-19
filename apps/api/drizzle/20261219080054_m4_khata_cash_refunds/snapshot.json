@@ -1,0 +1,3858 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f622cff2-7914-4fbb-bd26-9f8e97b23f02",
+  "prevIds": [
+    "cb523176-4cf1-454d-aa13-f9a65b085ce5"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_entries"
+      ],
+      "writes": [
+        "s|tbl|public.cash_entries",
+        "n|tbl|public.cash_entries",
+        "e|tbl|public.cash_entries",
+        "n|rel|public.cash_entries",
+        "n|type|public.cash_entries",
+        "n|rel|public.cash_entries_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_ledger"
+      ],
+      "writes": [
+        "s|tbl|public.customer_ledger",
+        "n|tbl|public.customer_ledger",
+        "e|tbl|public.customer_ledger",
+        "n|rel|public.customer_ledger",
+        "n|type|public.customer_ledger",
+        "n|rel|public.customer_ledger_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "customers"
+      ],
+      "writes": [
+        "s|tbl|public.customers",
+        "n|tbl|public.customers",
+        "e|tbl|public.customers",
+        "n|rel|public.customers",
+        "n|type|public.customers",
+        "n|rel|public.customers_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_closes"
+      ],
+      "writes": [
+        "s|tbl|public.day_closes",
+        "n|tbl|public.day_closes",
+        "e|tbl|public.day_closes",
+        "n|rel|public.day_closes",
+        "n|type|public.day_closes",
+        "n|rel|public.day_closes_pkey",
+        "n|rel|public.day_closes_branch_date_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_refund_items"
+      ],
+      "writes": [
+        "s|tbl|public.sale_refund_items",
+        "n|tbl|public.sale_refund_items",
+        "e|tbl|public.sale_refund_items",
+        "n|rel|public.sale_refund_items",
+        "n|type|public.sale_refund_items",
+        "n|rel|public.sale_refund_items_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_refunds"
+      ],
+      "writes": [
+        "s|tbl|public.sale_refunds",
+        "n|tbl|public.sale_refunds",
+        "e|tbl|public.sale_refunds",
+        "n|rel|public.sale_refunds",
+        "n|type|public.sale_refunds",
+        "n|rel|public.sale_refunds_pkey",
+        "n|rel|public.sale_refunds_client_op_unique",
+        "n|rel|public.sale_refunds_org_id_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "memberships",
+        "phone"
+      ],
+      "writes": [
+        "s|col|public.memberships.phone",
+        "n|col|public.memberships.phone",
+        "e|col|public.memberships.phone"
+      ],
+      "reads": [
+        "n|tbl|public.memberships",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organizations",
+        "customers_seq"
+      ],
+      "writes": [
+        "s|col|public.organizations.customers_seq",
+        "n|col|public.organizations.customers_seq",
+        "e|col|public.organizations.customers_seq"
+      ],
+      "reads": [
+        "n|tbl|public.organizations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organizations",
+        "address"
+      ],
+      "writes": [
+        "s|col|public.organizations.address",
+        "n|col|public.organizations.address",
+        "e|col|public.organizations.address"
+      ],
+      "reads": [
+        "n|tbl|public.organizations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organizations",
+        "phone"
+      ],
+      "writes": [
+        "s|col|public.organizations.phone",
+        "n|col|public.organizations.phone",
+        "e|col|public.organizations.phone"
+      ],
+      "reads": [
+        "n|tbl|public.organizations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organizations",
+        "receipt_footer"
+      ],
+      "writes": [
+        "s|col|public.organizations.receipt_footer",
+        "n|col|public.organizations.receipt_footer",
+        "e|col|public.organizations.receipt_footer"
+      ],
+      "reads": [
+        "n|tbl|public.organizations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organizations",
+        "cashier_discount_limit_pct"
+      ],
+      "writes": [
+        "s|col|public.organizations.cashier_discount_limit_pct",
+        "n|col|public.organizations.cashier_discount_limit_pct",
+        "e|col|public.organizations.cashier_discount_limit_pct"
+      ],
+      "reads": [
+        "n|tbl|public.organizations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_items",
+        "refunded_quantity"
+      ],
+      "writes": [
+        "s|col|public.sale_items.refunded_quantity",
+        "n|col|public.sale_items.refunded_quantity",
+        "e|col|public.sale_items.refunded_quantity"
+      ],
+      "reads": [
+        "n|tbl|public.sale_items",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_items",
+        "refunded_amount"
+      ],
+      "writes": [
+        "s|col|public.sale_items.refunded_amount",
+        "n|col|public.sale_items.refunded_amount",
+        "e|col|public.sale_items.refunded_amount"
+      ],
+      "reads": [
+        "n|tbl|public.sale_items",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_payments",
+        "customer_id"
+      ],
+      "writes": [
+        "s|col|public.sale_payments.customer_id",
+        "n|col|public.sale_payments.customer_id",
+        "e|col|public.sale_payments.customer_id"
+      ],
+      "reads": [
+        "n|tbl|public.sale_payments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sales",
+        "customer_id"
+      ],
+      "writes": [
+        "s|col|public.sales.customer_id",
+        "n|col|public.sales.customer_id",
+        "e|col|public.sales.customer_id"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sales",
+        "refunded_total"
+      ],
+      "writes": [
+        "s|col|public.sales.refunded_total",
+        "n|col|public.sales.refunded_total",
+        "e|col|public.sales.refunded_total"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "cash_entries",
+        "cash_entries_branch_idx"
+      ],
+      "writes": [
+        "s|idx|public.cash_entries_branch_idx",
+        "n|idx|public.cash_entries_branch_idx",
+        "e|idx|public.cash_entries_branch_idx",
+        "n|rel|public.cash_entries_branch_idx"
+      ],
+      "reads": [
+        "n|tbl|public.cash_entries",
+        "n|sch|public",
+        "n|col|public.cash_entries.organization_id",
+        "n|col|public.cash_entries.branch_id",
+        "n|col|public.cash_entries.occurred_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_ledger",
+        "customer_ledger_customer_idx"
+      ],
+      "writes": [
+        "s|idx|public.customer_ledger_customer_idx",
+        "n|idx|public.customer_ledger_customer_idx",
+        "e|idx|public.customer_ledger_customer_idx",
+        "n|rel|public.customer_ledger_customer_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customer_ledger",
+        "n|sch|public",
+        "n|col|public.customer_ledger.organization_id",
+        "n|col|public.customer_ledger.customer_id",
+        "n|col|public.customer_ledger.occurred_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_ledger",
+        "customer_ledger_branch_idx"
+      ],
+      "writes": [
+        "s|idx|public.customer_ledger_branch_idx",
+        "n|idx|public.customer_ledger_branch_idx",
+        "e|idx|public.customer_ledger_branch_idx",
+        "n|rel|public.customer_ledger_branch_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customer_ledger",
+        "n|sch|public",
+        "n|col|public.customer_ledger.organization_id",
+        "n|col|public.customer_ledger.branch_id",
+        "n|col|public.customer_ledger.occurred_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customers",
+        "customers_org_seq_idx"
+      ],
+      "writes": [
+        "s|idx|public.customers_org_seq_idx",
+        "n|idx|public.customers_org_seq_idx",
+        "e|idx|public.customers_org_seq_idx",
+        "n|rel|public.customers_org_seq_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.customers.organization_id",
+        "n|col|public.customers.sync_seq"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customers",
+        "customers_org_balance_idx"
+      ],
+      "writes": [
+        "s|idx|public.customers_org_balance_idx",
+        "n|idx|public.customers_org_balance_idx",
+        "e|idx|public.customers_org_balance_idx",
+        "n|rel|public.customers_org_balance_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.customers.organization_id",
+        "n|col|public.customers.balance"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customers",
+        "customers_org_activity_idx"
+      ],
+      "writes": [
+        "s|idx|public.customers_org_activity_idx",
+        "n|idx|public.customers_org_activity_idx",
+        "e|idx|public.customers_org_activity_idx",
+        "n|rel|public.customers_org_activity_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.customers.organization_id",
+        "n|col|public.customers.last_activity_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "memberships",
+        "memberships_org_phone_active_unique"
+      ],
+      "writes": [
+        "s|idx|public.memberships_org_phone_active_unique",
+        "n|idx|public.memberships_org_phone_active_unique",
+        "e|idx|public.memberships_org_phone_active_unique",
+        "n|rel|public.memberships_org_phone_active_unique"
+      ],
+      "reads": [
+        "n|tbl|public.memberships",
+        "n|sch|public",
+        "n|col|public.memberships.organization_id",
+        "n|col|public.memberships.phone"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sale_refund_items",
+        "sale_refund_items_sale_idx"
+      ],
+      "writes": [
+        "s|idx|public.sale_refund_items_sale_idx",
+        "n|idx|public.sale_refund_items_sale_idx",
+        "e|idx|public.sale_refund_items_sale_idx",
+        "n|rel|public.sale_refund_items_sale_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sale_refund_items",
+        "n|sch|public",
+        "n|col|public.sale_refund_items.sale_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sale_refunds",
+        "sale_refunds_sale_idx"
+      ],
+      "writes": [
+        "s|idx|public.sale_refunds_sale_idx",
+        "n|idx|public.sale_refunds_sale_idx",
+        "e|idx|public.sale_refunds_sale_idx",
+        "n|rel|public.sale_refunds_sale_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sale_refunds",
+        "n|sch|public",
+        "n|col|public.sale_refunds.sale_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sale_refunds",
+        "sale_refunds_branch_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.sale_refunds_branch_created_idx",
+        "n|idx|public.sale_refunds_branch_created_idx",
+        "e|idx|public.sale_refunds_branch_created_idx",
+        "n|rel|public.sale_refunds_branch_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sale_refunds",
+        "n|sch|public",
+        "n|col|public.sale_refunds.organization_id",
+        "n|col|public.sale_refunds.branch_id",
+        "n|col|public.sale_refunds.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_entries"
+      ],
+      "writes": [
+        "s|fk|public.cash_entries.cash_entries_device_id_devices_id_fkey",
+        "n|fk|public.cash_entries.cash_entries_device_id_devices_id_fkey",
+        "e|fk|public.cash_entries.cash_entries_device_id_devices_id_fkey",
+        "n|con|public.cash_entries.cash_entries_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cash_entries",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.cash_entries.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_entries"
+      ],
+      "writes": [
+        "s|fk|public.cash_entries.cash_entries_branch_fk",
+        "n|fk|public.cash_entries.cash_entries_branch_fk",
+        "e|fk|public.cash_entries.cash_entries_branch_fk",
+        "n|con|public.cash_entries.cash_entries_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.cash_entries",
+        "n|sch|public",
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.cash_entries.organization_id",
+        "n|col|public.cash_entries.branch_id",
+        "n|col|public.branches.organization_id",
+        "n|col|public.branches.id",
+        "e|uniqueness|public.branches.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_entries"
+      ],
+      "writes": [
+        "s|fk|public.cash_entries.cash_entries_actor_fk",
+        "n|fk|public.cash_entries.cash_entries_actor_fk",
+        "e|fk|public.cash_entries.cash_entries_actor_fk",
+        "n|con|public.cash_entries.cash_entries_actor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.cash_entries",
+        "n|sch|public",
+        "n|tbl|public.memberships",
+        "n|sch|public",
+        "n|col|public.cash_entries.organization_id",
+        "n|col|public.cash_entries.actor_membership_id",
+        "n|col|public.memberships.organization_id",
+        "n|col|public.memberships.id",
+        "e|uniqueness|public.memberships.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_ledger"
+      ],
+      "writes": [
+        "s|fk|public.customer_ledger.customer_ledger_device_id_devices_id_fkey",
+        "n|fk|public.customer_ledger.customer_ledger_device_id_devices_id_fkey",
+        "e|fk|public.customer_ledger.customer_ledger_device_id_devices_id_fkey",
+        "n|con|public.customer_ledger.customer_ledger_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_ledger",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.customer_ledger.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_ledger"
+      ],
+      "writes": [
+        "s|fk|public.customer_ledger.customer_ledger_customer_fk",
+        "n|fk|public.customer_ledger.customer_ledger_customer_fk",
+        "e|fk|public.customer_ledger.customer_ledger_customer_fk",
+        "n|con|public.customer_ledger.customer_ledger_customer_fk"
+      ],
+      "reads": [
+        "n|tbl|public.customer_ledger",
+        "n|sch|public",
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.customer_ledger.organization_id",
+        "n|col|public.customer_ledger.customer_id",
+        "n|col|public.customers.organization_id",
+        "n|col|public.customers.id",
+        "e|uniqueness|public.customers.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_ledger"
+      ],
+      "writes": [
+        "s|fk|public.customer_ledger.customer_ledger_branch_fk",
+        "n|fk|public.customer_ledger.customer_ledger_branch_fk",
+        "e|fk|public.customer_ledger.customer_ledger_branch_fk",
+        "n|con|public.customer_ledger.customer_ledger_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.customer_ledger",
+        "n|sch|public",
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.customer_ledger.organization_id",
+        "n|col|public.customer_ledger.branch_id",
+        "n|col|public.branches.organization_id",
+        "n|col|public.branches.id",
+        "e|uniqueness|public.branches.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_ledger"
+      ],
+      "writes": [
+        "s|fk|public.customer_ledger.customer_ledger_sale_fk",
+        "n|fk|public.customer_ledger.customer_ledger_sale_fk",
+        "e|fk|public.customer_ledger.customer_ledger_sale_fk",
+        "n|con|public.customer_ledger.customer_ledger_sale_fk"
+      ],
+      "reads": [
+        "n|tbl|public.customer_ledger",
+        "n|sch|public",
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.customer_ledger.organization_id",
+        "n|col|public.customer_ledger.sale_id",
+        "n|col|public.sales.organization_id",
+        "n|col|public.sales.id",
+        "e|uniqueness|public.sales.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_ledger"
+      ],
+      "writes": [
+        "s|fk|public.customer_ledger.customer_ledger_refund_fk",
+        "n|fk|public.customer_ledger.customer_ledger_refund_fk",
+        "e|fk|public.customer_ledger.customer_ledger_refund_fk",
+        "n|con|public.customer_ledger.customer_ledger_refund_fk"
+      ],
+      "reads": [
+        "n|tbl|public.customer_ledger",
+        "n|sch|public",
+        "n|tbl|public.sale_refunds",
+        "n|sch|public",
+        "n|col|public.customer_ledger.organization_id",
+        "n|col|public.customer_ledger.refund_id",
+        "n|col|public.sale_refunds.organization_id",
+        "n|col|public.sale_refunds.id",
+        "e|uniqueness|public.sale_refunds.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_ledger"
+      ],
+      "writes": [
+        "s|fk|public.customer_ledger.customer_ledger_actor_fk",
+        "n|fk|public.customer_ledger.customer_ledger_actor_fk",
+        "e|fk|public.customer_ledger.customer_ledger_actor_fk",
+        "n|con|public.customer_ledger.customer_ledger_actor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.customer_ledger",
+        "n|sch|public",
+        "n|tbl|public.memberships",
+        "n|sch|public",
+        "n|col|public.customer_ledger.organization_id",
+        "n|col|public.customer_ledger.actor_membership_id",
+        "n|col|public.memberships.organization_id",
+        "n|col|public.memberships.id",
+        "e|uniqueness|public.memberships.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customers"
+      ],
+      "writes": [
+        "s|fk|public.customers.customers_organization_id_organizations_id_fkey",
+        "n|fk|public.customers.customers_organization_id_organizations_id_fkey",
+        "e|fk|public.customers.customers_organization_id_organizations_id_fkey",
+        "n|con|public.customers.customers_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.customers.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_closes"
+      ],
+      "writes": [
+        "s|fk|public.day_closes.day_closes_device_id_devices_id_fkey",
+        "n|fk|public.day_closes.day_closes_device_id_devices_id_fkey",
+        "e|fk|public.day_closes.day_closes_device_id_devices_id_fkey",
+        "n|con|public.day_closes.day_closes_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.day_closes",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.day_closes.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_closes"
+      ],
+      "writes": [
+        "s|fk|public.day_closes.day_closes_branch_fk",
+        "n|fk|public.day_closes.day_closes_branch_fk",
+        "e|fk|public.day_closes.day_closes_branch_fk",
+        "n|con|public.day_closes.day_closes_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.day_closes",
+        "n|sch|public",
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.day_closes.organization_id",
+        "n|col|public.day_closes.branch_id",
+        "n|col|public.branches.organization_id",
+        "n|col|public.branches.id",
+        "e|uniqueness|public.branches.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "day_closes"
+      ],
+      "writes": [
+        "s|fk|public.day_closes.day_closes_actor_fk",
+        "n|fk|public.day_closes.day_closes_actor_fk",
+        "e|fk|public.day_closes.day_closes_actor_fk",
+        "n|con|public.day_closes.day_closes_actor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.day_closes",
+        "n|sch|public",
+        "n|tbl|public.memberships",
+        "n|sch|public",
+        "n|col|public.day_closes.organization_id",
+        "n|col|public.day_closes.closed_by_membership_id",
+        "n|col|public.memberships.organization_id",
+        "n|col|public.memberships.id",
+        "e|uniqueness|public.memberships.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_payments"
+      ],
+      "writes": [
+        "s|fk|public.sale_payments.sale_payments_customer_fk",
+        "n|fk|public.sale_payments.sale_payments_customer_fk",
+        "e|fk|public.sale_payments.sale_payments_customer_fk",
+        "n|con|public.sale_payments.sale_payments_customer_fk"
+      ],
+      "reads": [
+        "n|tbl|public.sale_payments",
+        "n|sch|public",
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.sale_payments.organization_id",
+        "n|col|public.sale_payments.customer_id",
+        "n|col|public.customers.organization_id",
+        "n|col|public.customers.id",
+        "e|uniqueness|public.customers.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_refund_items"
+      ],
+      "writes": [
+        "s|fk|public.sale_refund_items.sale_refund_items_refund_fk",
+        "n|fk|public.sale_refund_items.sale_refund_items_refund_fk",
+        "e|fk|public.sale_refund_items.sale_refund_items_refund_fk",
+        "n|con|public.sale_refund_items.sale_refund_items_refund_fk"
+      ],
+      "reads": [
+        "n|tbl|public.sale_refund_items",
+        "n|sch|public",
+        "n|tbl|public.sale_refunds",
+        "n|sch|public",
+        "n|col|public.sale_refund_items.organization_id",
+        "n|col|public.sale_refund_items.refund_id",
+        "n|col|public.sale_refunds.organization_id",
+        "n|col|public.sale_refunds.id",
+        "e|uniqueness|public.sale_refunds.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_refunds"
+      ],
+      "writes": [
+        "s|fk|public.sale_refunds.sale_refunds_actor_user_id_users_id_fkey",
+        "n|fk|public.sale_refunds.sale_refunds_actor_user_id_users_id_fkey",
+        "e|fk|public.sale_refunds.sale_refunds_actor_user_id_users_id_fkey",
+        "n|con|public.sale_refunds.sale_refunds_actor_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_refunds",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.sale_refunds.actor_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_refunds"
+      ],
+      "writes": [
+        "s|fk|public.sale_refunds.sale_refunds_sale_fk",
+        "n|fk|public.sale_refunds.sale_refunds_sale_fk",
+        "e|fk|public.sale_refunds.sale_refunds_sale_fk",
+        "n|con|public.sale_refunds.sale_refunds_sale_fk"
+      ],
+      "reads": [
+        "n|tbl|public.sale_refunds",
+        "n|sch|public",
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sale_refunds.organization_id",
+        "n|col|public.sale_refunds.sale_id",
+        "n|col|public.sales.organization_id",
+        "n|col|public.sales.id",
+        "e|uniqueness|public.sales.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_refunds"
+      ],
+      "writes": [
+        "s|fk|public.sale_refunds.sale_refunds_branch_fk",
+        "n|fk|public.sale_refunds.sale_refunds_branch_fk",
+        "e|fk|public.sale_refunds.sale_refunds_branch_fk",
+        "n|con|public.sale_refunds.sale_refunds_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.sale_refunds",
+        "n|sch|public",
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.sale_refunds.organization_id",
+        "n|col|public.sale_refunds.branch_id",
+        "n|col|public.branches.organization_id",
+        "n|col|public.branches.id",
+        "e|uniqueness|public.branches.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_refunds"
+      ],
+      "writes": [
+        "s|fk|public.sale_refunds.sale_refunds_actor_fk",
+        "n|fk|public.sale_refunds.sale_refunds_actor_fk",
+        "e|fk|public.sale_refunds.sale_refunds_actor_fk",
+        "n|con|public.sale_refunds.sale_refunds_actor_fk"
+      ],
+      "reads": [
+        "n|tbl|public.sale_refunds",
+        "n|sch|public",
+        "n|tbl|public.memberships",
+        "n|sch|public",
+        "n|col|public.sale_refunds.organization_id",
+        "n|col|public.sale_refunds.actor_membership_id",
+        "n|col|public.memberships.organization_id",
+        "n|col|public.memberships.id",
+        "e|uniqueness|public.memberships.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|fk|public.sales.sales_customer_fk",
+        "n|fk|public.sales.sales_customer_fk",
+        "e|fk|public.sales.sales_customer_fk",
+        "n|con|public.sales.sales_customer_fk"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.sales.organization_id",
+        "n|col|public.sales.customer_id",
+        "n|col|public.customers.organization_id",
+        "n|col|public.customers.id",
+        "e|uniqueness|public.customers.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "organizations"
+      ],
+      "writes": [
+        "s|ck|public.organizations.organizations_discount_limit_check",
+        "n|ck|public.organizations.organizations_discount_limit_check",
+        "e|ck|public.organizations.organizations_discount_limit_check",
+        "n|con|public.organizations.organizations_discount_limit_check"
+      ],
+      "reads": [
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.organizations.cashier_discount_limit_pct"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_items"
+      ],
+      "writes": [
+        "s|ck|public.sale_items.sale_items_refunded_check",
+        "n|ck|public.sale_items.sale_items_refunded_check",
+        "e|ck|public.sale_items.sale_items_refunded_check",
+        "n|con|public.sale_items.sale_items_refunded_check"
+      ],
+      "reads": [
+        "n|tbl|public.sale_items",
+        "n|sch|public",
+        "n|col|public.sale_items.refunded_quantity",
+        "n|col|public.sale_items.quantity",
+        "n|col|public.sale_items.refunded_amount",
+        "n|col|public.sale_items.line_total"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_payments"
+      ],
+      "writes": [
+        "s|ck|public.sale_payments.sale_payments_customer_check",
+        "n|ck|public.sale_payments.sale_payments_customer_check",
+        "e|ck|public.sale_payments.sale_payments_customer_check",
+        "n|con|public.sale_payments.sale_payments_customer_check"
+      ],
+      "reads": [
+        "n|tbl|public.sale_payments",
+        "n|sch|public",
+        "n|col|public.sale_payments.method",
+        "n|col|public.sale_payments.customer_id",
+        "n|col|public.sale_payments.tendered",
+        "n|col|public.sale_payments.amount"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|ck|public.sales.sales_refunded_total_check",
+        "n|ck|public.sales.sales_refunded_total_check",
+        "e|ck|public.sales.sales_refunded_total_check",
+        "n|con|public.sales.sales_refunded_total_check"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sales.refunded_total",
+        "n|col|public.sales.grand_total"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_payments"
+      ],
+      "writes": [
+        "s|ck|public.sale_payments.sale_payments_method_check"
+      ],
+      "reads": [
+        "n|tbl|public.sale_payments",
+        "n|sch|public",
+        "n|col|public.sale_payments.method",
+        "e|col|public.sale_payments.method"
+      ],
+      "sqlHash": "25ba6a3cd090eb4d"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|ck|public.sales.sales_status_check"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sales.status",
+        "e|col|public.sales.status"
+      ],
+      "sqlHash": "556dba2d9f43251e"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|ck|public.stock_movements.stock_movements_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.type",
+        "e|col|public.stock_movements.type"
+      ],
+      "sqlHash": "d4a3e237d8d8c6ae"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|ck|public.stock_movements.stock_movements_sign_check"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.type",
+        "n|col|public.stock_movements.quantity_delta",
+        "e|col|public.stock_movements.type",
+        "e|col|public.stock_movements.quantity_delta"
+      ],
+      "sqlHash": "cd0c25b4fb785a04"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "cash_entries",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "customer_ledger",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "customers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "day_closes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sale_refund_items",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sale_refunds",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "actor_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "direction",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "category",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "supplier_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "amount",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "occurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "flags",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "payload_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "actor_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "amount",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "delta",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "method",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "sale_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "refund_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "occurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "flags",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "payload_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "address",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "credit_limit",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "balance",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'active'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "flags",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "sync_seq",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "last_activity_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "created_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "business_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "closed_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "expected",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "counted",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "difference",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "left_in_drawer",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "denominations",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "flags",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "payload_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memberships",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organizations",
+        "name": "customers_seq",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organizations",
+        "name": "address",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organizations",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organizations",
+        "name": "receipt_footer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'Thank you! Please visit again.'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organizations",
+        "name": "cashier_discount_limit_pct",
+        "type": "numeric(5,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'5'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_items",
+        "name": "refunded_quantity",
+        "type": "numeric(14,3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_items",
+        "name": "refunded_amount",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_payments",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "refund_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "sale_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "line_no",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "product_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "quantity",
+        "type": "numeric(14,3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "amount",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "unit_cost",
+        "type": "numeric(14,4)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "client_operation_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "payload_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "amount",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "cash_amount",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "udhaar_amount",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "actor_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "actor_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "flags",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "refunded_total",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_branch_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurred_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_customer_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurred_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_branch_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurred_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_org_seq_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sync_seq",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_org_balance_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "balance",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_org_activity_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "last_activity_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "memberships",
+        "name": "memberships_org_phone_active_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "phone",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"phone\" is not null and \"status\" = 'active'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "sale_refund_items_sale_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sale_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_sale_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sale_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_branch_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "branch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branches",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_actor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "actor_membership_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memberships",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_customer_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "customer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customers",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branches",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_sale_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "sale_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sales",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_refund_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "refund_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_refunds",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_actor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "actor_membership_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memberships",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "day_closes_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "day_closes_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branches",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "day_closes_actor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "closed_by_membership_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memberships",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_payments",
+        "name": "sale_payments_customer_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "customer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customers",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "sale_refund_items_refund_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "refund_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_refunds",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_actor_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_sale_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "sale_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sales",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_branch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "branch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "branches",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_actor_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "actor_membership_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "memberships",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_customer_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "customer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customers",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_pkey",
+        "columns": [
+          "organization_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_pkey",
+        "columns": [
+          "organization_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_pkey",
+        "columns": [
+          "organization_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "day_closes_pkey",
+        "columns": [
+          "organization_id",
+          "id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "sale_refund_items_pkey",
+        "columns": [
+          "refund_id",
+          "line_no"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "day_closes_branch_date_unique",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "branch_id",
+          "business_date"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_client_op_unique",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "client_operation_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_org_id_unique",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_type_check",
+        "value": "(\"direction\" = 'out' and \"type\" in ('expense', 'supplier_payment', 'owner_drawing', 'other_out'))\n        or (\"direction\" = 'in' and \"type\" in ('owner_added', 'other_in'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_category_check",
+        "value": "\"category\" is null or (\"type\" = 'expense' and \"category\" in ('electricity', 'rent', 'salary', 'tea_food', 'transport', 'repairs', 'other'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_source_check",
+        "value": "\"source\" in ('drawer', 'bank')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_entries",
+        "name": "cash_entries_amount_check",
+        "value": "\"amount\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_type_check",
+        "value": "\"type\" in ('sale_credit', 'manual_credit', 'payment', 'adjustment', 'sale_return')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_method_check",
+        "value": "\"method\" is null or \"method\" in ('cash', 'bank', 'wallet')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_amount_check",
+        "value": "(\"type\" in ('sale_credit', 'manual_credit') and \"amount\" > 0 and \"delta\" = \"amount\")\n        or (\"type\" in ('payment', 'sale_return') and \"amount\" > 0 and \"delta\" = -\"amount\")\n        or (\"type\" = 'adjustment' and \"amount\" <> 0 and \"delta\" = \"amount\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_ledger",
+        "name": "customer_ledger_payment_method_check",
+        "value": "\"type\" <> 'payment' or \"method\" is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_status_check",
+        "value": "\"status\" in ('active', 'archived')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_credit_limit_check",
+        "value": "\"credit_limit\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "day_closes",
+        "name": "day_closes_amounts_check",
+        "value": "\"counted\" >= 0 and \"left_in_drawer\" >= 0 and \"left_in_drawer\" <= \"counted\"\n        and \"difference\" = \"counted\" - \"expected\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organizations",
+        "name": "organizations_discount_limit_check",
+        "value": "\"cashier_discount_limit_pct\" between 0 and 100",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_items",
+        "name": "sale_items_refunded_check",
+        "value": "\"refunded_quantity\" >= 0 and \"refunded_quantity\" <= \"quantity\"\n        and \"refunded_amount\" >= 0 and \"refunded_amount\" <= \"line_total\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_payments",
+        "name": "sale_payments_customer_check",
+        "value": "(\"method\" = 'udhaar' and \"customer_id\" is not null and \"tendered\" = \"amount\")\n        or (\"method\" <> 'udhaar' and \"customer_id\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refund_items",
+        "name": "sale_refund_items_amounts_check",
+        "value": "\"quantity\" > 0 and \"amount\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_kind_check",
+        "value": "\"kind\" in ('refund', 'void')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_refunds",
+        "name": "sale_refunds_amounts_check",
+        "value": "\"amount\" >= 0 and \"cash_amount\" >= 0 and \"udhaar_amount\" >= 0\n        and \"amount\" = \"cash_amount\" + \"udhaar_amount\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_refunded_total_check",
+        "value": "\"refunded_total\" >= 0 and \"refunded_total\" <= \"grand_total\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"sale_payments\",\"sale_payments_method_check\"]",
+      "set": {
+        "value": "\"method\" in ('cash', 'udhaar')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"sales\",\"sales_status_check\"]",
+      "set": {
+        "value": "\"status\" in ('completed', 'partially_refunded', 'refunded', 'voided')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"stock_movements\",\"stock_movements_type_check\"]",
+      "set": {
+        "value": "\"type\" in ('opening', 'purchase', 'sale', 'adjustment', 'damage', 'expiry', 'loss', 'return')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"stock_movements\",\"stock_movements_sign_check\"]",
+      "set": {
+        "value": "(\"type\" in ('opening', 'purchase', 'return') and \"quantity_delta\" > 0)\n        or (\"type\" in ('sale', 'damage', 'expiry', 'loss') and \"quantity_delta\" < 0)\n        or \"type\" = 'adjustment'"
+      }
+    }
+  ]
+}

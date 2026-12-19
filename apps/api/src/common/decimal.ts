@@ -30,3 +30,21 @@ export const quantitySchema = decimalString(9, 3);
 /** True when a canonical quantity has no fractional part ("5.000"). */
 export const isWholeQuantity = (q: string) =>
   /\.0+$/.test(q) || !q.includes('.');
+
+/** Signed PKR amount, non-zero allowed or not by the caller: "-500", "250.5" → "-500.00", "250.50". */
+export const signedMoneySchema = z
+  .string()
+  .trim()
+  .regex(
+    /^-?(0|[1-9]\d{0,11})(\.\d{1,2})?$/,
+    'Must be a decimal string with at most 2 decimal places, e.g. "-250.00"',
+  )
+  .transform((v) => {
+    const neg = v.startsWith('-');
+    const [int, frac = ''] = (neg ? v.slice(1) : v).split('.');
+    const canonical = `${int}.${frac.padEnd(2, '0')}`;
+    return neg && canonical !== '0.00' ? `-${canonical}` : canonical;
+  });
+
+/** A business date, YYYY-MM-DD, that really exists on the calendar. */
+export const dateSchema = z.iso.date();

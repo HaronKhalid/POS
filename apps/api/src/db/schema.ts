@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -74,6 +75,23 @@ export const organizations = pgTable(
      * Writers of one shop serialise on it, so sync order equals commit order (no skipped changes).
      */
     catalogSeq: bigint('catalog_seq', { mode: 'number' }).notNull().default(0),
+    /** Same pattern as `catalog_seq`, for the customers (khata) feed: bumped by every customer or balance change. */
+    customersSeq: bigint('customers_seq', { mode: 'number' })
+      .notNull()
+      .default(0),
+    /** Printed on receipts. */
+    address: text('address'),
+    phone: text('phone'),
+    receiptFooter: text('receipt_footer')
+      .notNull()
+      .default('Thank you! Please visit again.'),
+    /** A discount above this share of the bill by a member without `sales.discount_unlimited` is flagged. */
+    cashierDiscountLimitPct: numeric('cashier_discount_limit_pct', {
+      precision: 5,
+      scale: 2,
+    })
+      .notNull()
+      .default('5'),
     status: text('status', { enum: ['active', 'suspended'] })
       .notNull()
       .default('active'),
@@ -84,6 +102,10 @@ export const organizations = pgTable(
     check(
       'organizations_status_check',
       sql`${t.status} in ('active', 'suspended')`,
+    ),
+    check(
+      'organizations_discount_limit_check',
+      sql`${t.cashierDiscountLimitPct} between 0 and 100`,
     ),
   ],
 );
@@ -171,6 +193,11 @@ export const memberships = pgTable(
     /** True: access to every branch, current and future. False: only `membership_branches`. */
     allBranches: boolean('all_branches').notNull().default(false),
     pinHash: text('pin_hash'),
+    /**
+     * E.164 phone for phone + PIN sign-in, copied from the user's phone when it is set or changed
+     * here. Kept on the membership so "unique per shop among active members" is a database rule.
+     */
+    phone: text('phone'),
     pinFailedAttempts: integer('pin_failed_attempts').notNull().default(0),
     pinLockedUntil: timestamp('pin_locked_until', { withTimezone: true }),
     createdAt: createdAt(),
@@ -180,6 +207,9 @@ export const memberships = pgTable(
     unique('memberships_org_user_unique').on(t.organizationId, t.userId),
     unique('memberships_org_id_unique').on(t.organizationId, t.id),
     index('memberships_user_idx').on(t.userId),
+    uniqueIndex('memberships_org_phone_active_unique')
+      .on(t.organizationId, t.phone)
+      .where(sql`${t.phone} is not null and ${t.status} = 'active'`),
     check(
       'memberships_status_check',
       sql`${t.status} in ('active', 'disabled')`,
@@ -439,6 +469,7 @@ export const MOVEMENT_TYPES = [
   'damage',
   'expiry',
   'loss',
+  'return',
 ] as const;
 export type MovementType = (typeof MOVEMENT_TYPES)[number];
 
@@ -524,7 +555,9 @@ export const stockMovements = pgTable(
       precision: 14,
       scale: 3,
     }).notNull(),
-    sourceType: text('source_type', { enum: ['sale', 'adjustment'] }).notNull(),
+    sourceType: text('source_type', {
+      enum: ['sale', 'adjustment', 'refund'],
+    }).notNull(),
     sourceId: uuid('source_id').notNull(),
     reason: text('reason'),
     actorUserId: uuid('actor_user_id').references(() => users.id),
@@ -550,12 +583,12 @@ export const stockMovements = pgTable(
     index('stock_movements_source_idx').on(t.sourceType, t.sourceId),
     check(
       'stock_movements_type_check',
-      sql`${t.type} in ('opening', 'purchase', 'sale', 'adjustment', 'damage', 'expiry', 'loss')`,
+      sql`${t.type} in ('opening', 'purchase', 'sale', 'adjustment', 'damage', 'expiry', 'loss', 'return')`,
     ),
     check('stock_movements_nonzero_check', sql`${t.quantityDelta} <> 0`),
     check(
       'stock_movements_sign_check',
-      sql`(${t.type} in ('opening', 'purchase') and ${t.quantityDelta} > 0)
+      sql`(${t.type} in ('opening', 'purchase', 'return') and ${t.quantityDelta} > 0)
         or (${t.type} in ('sale', 'damage', 'expiry', 'loss') and ${t.quantityDelta} < 0)
         or ${t.type} = 'adjustment'`,
     ),
@@ -563,8 +596,167 @@ export const stockMovements = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// Customers and udhaar (khata), M4 contract §3
+// ---------------------------------------------------------------------------
+
+/**
+ * A shop's customer. `id` is generated on the phone (offline-first) and unique per shop, so the
+ * primary key is (organization_id, id): a client id chosen by one shop can never touch another's row.
+ */
+export const customers = pgTable(
+  'customers',
+  {
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id),
+    id: uuid('id').notNull(),
+    name: text('name').notNull(),
+    /** E.164, e.g. +923001234567. */
+    phone: text('phone'),
+    address: text('address'),
+    creditLimit: numeric('credit_limit', { precision: 14, scale: 2 }),
+    /**
+     * Σ gave − Σ got (ADR-010). Positive: the customer owes the shop. Negative: an advance.
+     * Changed only together with a `customer_ledger` row, in the same transaction, under this row's lock.
+     */
+    balance: numeric('balance', { precision: 14, scale: 2 })
+      .notNull()
+      .default('0'),
+    status: text('status', { enum: ['active', 'archived'] })
+      .notNull()
+      .default('active'),
+    /** Review flags from offline writes, e.g. not_permitted. */
+    flags: text('flags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    syncSeq: bigint('sync_seq', { mode: 'number' }).notNull(),
+    lastActivityAt: timestamp('last_activity_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdByMembershipId: uuid('created_by_membership_id'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ name: 'customers_pkey', columns: [t.organizationId, t.id] }),
+    index('customers_org_seq_idx').on(t.organizationId, t.syncSeq),
+    index('customers_org_balance_idx').on(t.organizationId, t.balance),
+    index('customers_org_activity_idx').on(t.organizationId, t.lastActivityAt),
+    check('customers_status_check', sql`${t.status} in ('active', 'archived')`),
+    check('customers_credit_limit_check', sql`${t.creditLimit} >= 0`),
+  ],
+);
+
+export const LEDGER_TYPES = [
+  'sale_credit',
+  'manual_credit',
+  'payment',
+  'adjustment',
+  'sale_return',
+] as const;
+export type LedgerType = (typeof LEDGER_TYPES)[number];
+export const PAYMENT_METHODS = ['cash', 'bank', 'wallet'] as const;
+
+/** Append-only udhaar ledger. `delta` is the signed effect on the balance (gave +, got −). */
+export const customerLedger = pgTable(
+  'customer_ledger',
+  {
+    organizationId: uuid('organization_id').notNull(),
+    /** Client UUID (idempotency key); a sale's clientTransactionId for sale_credit; the refund id for sale_return. */
+    id: uuid('id').notNull(),
+    customerId: uuid('customer_id').notNull(),
+    branchId: uuid('branch_id').notNull(),
+    deviceId: uuid('device_id').references(() => devices.id),
+    actorMembershipId: uuid('actor_membership_id').notNull(),
+    type: text('type', { enum: LEDGER_TYPES }).notNull(),
+    /** As entered: positive, except adjustment (signed). */
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    delta: numeric('delta', { precision: 14, scale: 2 }).notNull(),
+    method: text('method', { enum: PAYMENT_METHODS }),
+    note: text('note'),
+    saleId: uuid('sale_id'),
+    refundId: uuid('refund_id'),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    flags: text('flags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    payloadHash: text('payload_hash').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({
+      name: 'customer_ledger_pkey',
+      columns: [t.organizationId, t.id],
+    }),
+    foreignKey({
+      name: 'customer_ledger_customer_fk',
+      columns: [t.organizationId, t.customerId],
+      foreignColumns: [customers.organizationId, customers.id],
+    }),
+    foreignKey({
+      name: 'customer_ledger_branch_fk',
+      columns: [t.organizationId, t.branchId],
+      foreignColumns: [branches.organizationId, branches.id],
+    }),
+    foreignKey({
+      name: 'customer_ledger_sale_fk',
+      columns: [t.organizationId, t.saleId],
+      foreignColumns: [sales.organizationId, sales.id],
+    }),
+    foreignKey({
+      name: 'customer_ledger_refund_fk',
+      columns: [t.organizationId, t.refundId],
+      foreignColumns: [saleRefunds.organizationId, saleRefunds.id],
+    }),
+    foreignKey({
+      name: 'customer_ledger_actor_fk',
+      columns: [t.organizationId, t.actorMembershipId],
+      foreignColumns: [memberships.organizationId, memberships.id],
+    }),
+    index('customer_ledger_customer_idx').on(
+      t.organizationId,
+      t.customerId,
+      t.occurredAt,
+    ),
+    index('customer_ledger_branch_idx').on(
+      t.organizationId,
+      t.branchId,
+      t.occurredAt,
+    ),
+    check(
+      'customer_ledger_type_check',
+      sql`${t.type} in ('sale_credit', 'manual_credit', 'payment', 'adjustment', 'sale_return')`,
+    ),
+    check(
+      'customer_ledger_method_check',
+      sql`${t.method} is null or ${t.method} in ('cash', 'bank', 'wallet')`,
+    ),
+    check(
+      'customer_ledger_amount_check',
+      sql`(${t.type} in ('sale_credit', 'manual_credit') and ${t.amount} > 0 and ${t.delta} = ${t.amount})
+        or (${t.type} in ('payment', 'sale_return') and ${t.amount} > 0 and ${t.delta} = -${t.amount})
+        or (${t.type} = 'adjustment' and ${t.amount} <> 0 and ${t.delta} = ${t.amount})`,
+    ),
+    check(
+      'customer_ledger_payment_method_check',
+      sql`${t.type} <> 'payment' or ${t.method} is not null`,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
 // Sales (scratchpad §5.2, ADR-005/006/007)
 // ---------------------------------------------------------------------------
+
+export const SALE_STATUSES = [
+  'completed',
+  'partially_refunded',
+  'refunded',
+  'voided',
+] as const;
+export type SaleStatus = (typeof SALE_STATUSES)[number];
 
 export const sales = pgTable(
   'sales',
@@ -585,9 +777,11 @@ export const sales = pgTable(
     cashierUserId: uuid('cashier_user_id')
       .notNull()
       .references(() => users.id),
-    status: text('status', { enum: ['completed', 'voided'] })
+    status: text('status', { enum: SALE_STATUSES })
       .notNull()
       .default('completed'),
+    /** The udhaar customer, when part of the bill was given on credit. */
+    customerId: uuid('customer_id'),
     currencyCode: text('currency_code').notNull(),
     subtotal: numeric('subtotal', { precision: 14, scale: 2 }).notNull(),
     discountTotal: numeric('discount_total', {
@@ -598,6 +792,10 @@ export const sales = pgTable(
     grandTotal: numeric('grand_total', { precision: 14, scale: 2 }).notNull(),
     paidTotal: numeric('paid_total', { precision: 14, scale: 2 }).notNull(),
     changeDue: numeric('change_due', { precision: 14, scale: 2 }).notNull(),
+    /** Σ refunds and voids so far (money given back, cash and udhaar). */
+    refundedTotal: numeric('refunded_total', { precision: 14, scale: 2 })
+      .notNull()
+      .default('0'),
     /** Review flags raised at upload (ADR-005): price_mismatch, negative_stock, ... */
     flags: text('flags')
       .array()
@@ -637,7 +835,19 @@ export const sales = pgTable(
       t.cashierUserId,
       t.soldAt,
     ),
-    check('sales_status_check', sql`${t.status} in ('completed', 'voided')`),
+    check(
+      'sales_status_check',
+      sql`${t.status} in ('completed', 'partially_refunded', 'refunded', 'voided')`,
+    ),
+    check(
+      'sales_refunded_total_check',
+      sql`${t.refundedTotal} >= 0 and ${t.refundedTotal} <= ${t.grandTotal}`,
+    ),
+    foreignKey({
+      name: 'sales_customer_fk',
+      columns: [t.organizationId, t.customerId],
+      foreignColumns: [customers.organizationId, customers.id],
+    }),
     check(
       'sales_amounts_check',
       sql`${t.subtotal} >= 0 and ${t.discountTotal} >= 0 and ${t.taxTotal} >= 0
@@ -678,6 +888,12 @@ export const saleItems = pgTable(
     }).notNull(),
     taxAmount: numeric('tax_amount', { precision: 14, scale: 2 }).notNull(),
     lineTotal: numeric('line_total', { precision: 14, scale: 2 }).notNull(),
+    refundedQuantity: numeric('refunded_quantity', { precision: 14, scale: 3 })
+      .notNull()
+      .default('0'),
+    refundedAmount: numeric('refunded_amount', { precision: 14, scale: 2 })
+      .notNull()
+      .default('0'),
   },
   (t) => [
     unique('sale_items_line_unique').on(t.saleId, t.lineNo),
@@ -698,6 +914,11 @@ export const saleItems = pgTable(
         and ${t.discountAmount} <= ${t.subtotal}
         and ${t.lineTotal} = ${t.subtotal} - ${t.discountAmount} + ${t.taxAmount}`,
     ),
+    check(
+      'sale_items_refunded_check',
+      sql`${t.refundedQuantity} >= 0 and ${t.refundedQuantity} <= ${t.quantity}
+        and ${t.refundedAmount} >= 0 and ${t.refundedAmount} <= ${t.lineTotal}`,
+    ),
   ],
 );
 
@@ -707,9 +928,11 @@ export const salePayments = pgTable(
     id: id(),
     organizationId: uuid('organization_id').notNull(),
     saleId: uuid('sale_id').notNull(),
-    method: text('method', { enum: ['cash'] }).notNull(),
+    method: text('method', { enum: ['cash', 'udhaar'] }).notNull(),
     amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
     tendered: numeric('tendered', { precision: 14, scale: 2 }).notNull(),
+    /** Set for udhaar payments only. */
+    customerId: uuid('customer_id'),
   },
   (t) => [
     foreignKey({
@@ -718,10 +941,254 @@ export const salePayments = pgTable(
       foreignColumns: [sales.organizationId, sales.id],
     }).onDelete('cascade'),
     index('sale_payments_sale_idx').on(t.saleId),
-    check('sale_payments_method_check', sql`${t.method} in ('cash')`),
+    check('sale_payments_method_check', sql`${t.method} in ('cash', 'udhaar')`),
+    check(
+      'sale_payments_customer_check',
+      sql`(${t.method} = 'udhaar' and ${t.customerId} is not null and ${t.tendered} = ${t.amount})
+        or (${t.method} <> 'udhaar' and ${t.customerId} is null)`,
+    ),
+    foreignKey({
+      name: 'sale_payments_customer_fk',
+      columns: [t.organizationId, t.customerId],
+      foreignColumns: [customers.organizationId, customers.id],
+    }),
     check(
       'sale_payments_amount_check',
       sql`${t.amount} > 0 and ${t.tendered} >= ${t.amount}`,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Refunds and voids (M4 contract §6)
+// ---------------------------------------------------------------------------
+
+export const saleRefunds = pgTable(
+  'sale_refunds',
+  {
+    id: id(),
+    organizationId: uuid('organization_id').notNull(),
+    saleId: uuid('sale_id').notNull(),
+    branchId: uuid('branch_id').notNull(),
+    clientOperationId: uuid('client_operation_id').notNull(),
+    payloadHash: text('payload_hash').notNull(),
+    kind: text('kind', { enum: ['refund', 'void'] }).notNull(),
+    reason: text('reason').notNull(),
+    /** Money given back: cashAmount + udhaarAmount. */
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    cashAmount: numeric('cash_amount', { precision: 14, scale: 2 }).notNull(),
+    udhaarAmount: numeric('udhaar_amount', {
+      precision: 14,
+      scale: 2,
+    }).notNull(),
+    actorMembershipId: uuid('actor_membership_id').notNull(),
+    actorUserId: uuid('actor_user_id')
+      .notNull()
+      .references(() => users.id),
+    flags: text('flags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('sale_refunds_client_op_unique').on(
+      t.organizationId,
+      t.clientOperationId,
+    ),
+    unique('sale_refunds_org_id_unique').on(t.organizationId, t.id),
+    foreignKey({
+      name: 'sale_refunds_sale_fk',
+      columns: [t.organizationId, t.saleId],
+      foreignColumns: [sales.organizationId, sales.id],
+    }),
+    foreignKey({
+      name: 'sale_refunds_branch_fk',
+      columns: [t.organizationId, t.branchId],
+      foreignColumns: [branches.organizationId, branches.id],
+    }),
+    foreignKey({
+      name: 'sale_refunds_actor_fk',
+      columns: [t.organizationId, t.actorMembershipId],
+      foreignColumns: [memberships.organizationId, memberships.id],
+    }),
+    index('sale_refunds_sale_idx').on(t.saleId),
+    index('sale_refunds_branch_created_idx').on(
+      t.organizationId,
+      t.branchId,
+      t.createdAt,
+    ),
+    check('sale_refunds_kind_check', sql`${t.kind} in ('refund', 'void')`),
+    check(
+      'sale_refunds_amounts_check',
+      sql`${t.amount} >= 0 and ${t.cashAmount} >= 0 and ${t.udhaarAmount} >= 0
+        and ${t.amount} = ${t.cashAmount} + ${t.udhaarAmount}`,
+    ),
+  ],
+);
+
+export const saleRefundItems = pgTable(
+  'sale_refund_items',
+  {
+    organizationId: uuid('organization_id').notNull(),
+    refundId: uuid('refund_id').notNull(),
+    saleId: uuid('sale_id').notNull(),
+    lineNo: integer('line_no').notNull(),
+    productId: uuid('product_id').notNull(),
+    quantity: numeric('quantity', { precision: 14, scale: 3 }).notNull(),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    unitCost: numeric('unit_cost', { precision: 14, scale: 4 }),
+  },
+  (t) => [
+    primaryKey({
+      name: 'sale_refund_items_pkey',
+      columns: [t.refundId, t.lineNo],
+    }),
+    foreignKey({
+      name: 'sale_refund_items_refund_fk',
+      columns: [t.organizationId, t.refundId],
+      foreignColumns: [saleRefunds.organizationId, saleRefunds.id],
+    }).onDelete('cascade'),
+    index('sale_refund_items_sale_idx').on(t.saleId),
+    check(
+      'sale_refund_items_amounts_check',
+      sql`${t.quantity} > 0 and ${t.amount} >= 0`,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Cash book and day close (M4 contract §4, §5)
+// ---------------------------------------------------------------------------
+
+export const CASH_OUT_TYPES = [
+  'expense',
+  'supplier_payment',
+  'owner_drawing',
+  'other_out',
+] as const;
+export const CASH_IN_TYPES = ['owner_added', 'other_in'] as const;
+export const CASH_ENTRY_TYPES = [...CASH_OUT_TYPES, ...CASH_IN_TYPES] as const;
+export const EXPENSE_CATEGORIES = [
+  'electricity',
+  'rent',
+  'salary',
+  'tea_food',
+  'transport',
+  'repairs',
+  'other',
+] as const;
+
+export const cashEntries = pgTable(
+  'cash_entries',
+  {
+    organizationId: uuid('organization_id').notNull(),
+    /** Client UUID: the idempotency key. */
+    id: uuid('id').notNull(),
+    branchId: uuid('branch_id').notNull(),
+    deviceId: uuid('device_id').references(() => devices.id),
+    actorMembershipId: uuid('actor_membership_id').notNull(),
+    direction: text('direction', { enum: ['in', 'out'] }).notNull(),
+    type: text('type', { enum: CASH_ENTRY_TYPES }).notNull(),
+    category: text('category', { enum: EXPENSE_CATEGORIES }),
+    supplierName: text('supplier_name'),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    source: text('source', { enum: ['drawer', 'bank'] }).notNull(),
+    note: text('note'),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    flags: text('flags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    payloadHash: text('payload_hash').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({
+      name: 'cash_entries_pkey',
+      columns: [t.organizationId, t.id],
+    }),
+    foreignKey({
+      name: 'cash_entries_branch_fk',
+      columns: [t.organizationId, t.branchId],
+      foreignColumns: [branches.organizationId, branches.id],
+    }),
+    foreignKey({
+      name: 'cash_entries_actor_fk',
+      columns: [t.organizationId, t.actorMembershipId],
+      foreignColumns: [memberships.organizationId, memberships.id],
+    }),
+    index('cash_entries_branch_idx').on(
+      t.organizationId,
+      t.branchId,
+      t.occurredAt,
+    ),
+    check(
+      'cash_entries_type_check',
+      sql`(${t.direction} = 'out' and ${t.type} in ('expense', 'supplier_payment', 'owner_drawing', 'other_out'))
+        or (${t.direction} = 'in' and ${t.type} in ('owner_added', 'other_in'))`,
+    ),
+    check(
+      'cash_entries_category_check',
+      sql`${t.category} is null or (${t.type} = 'expense' and ${t.category} in ('electricity', 'rent', 'salary', 'tea_food', 'transport', 'repairs', 'other'))`,
+    ),
+    check('cash_entries_source_check', sql`${t.source} in ('drawer', 'bank')`),
+    check('cash_entries_amount_check', sql`${t.amount} > 0`),
+  ],
+);
+
+export const dayCloses = pgTable(
+  'day_closes',
+  {
+    organizationId: uuid('organization_id').notNull(),
+    id: uuid('id').notNull(),
+    branchId: uuid('branch_id').notNull(),
+    /** The shop-timezone date being closed. */
+    businessDate: date('business_date', { mode: 'string' }).notNull(),
+    closedByMembershipId: uuid('closed_by_membership_id').notNull(),
+    deviceId: uuid('device_id').references(() => devices.id),
+    /** Recomputed by the server at close time. */
+    expected: numeric('expected', { precision: 14, scale: 2 }).notNull(),
+    counted: numeric('counted', { precision: 14, scale: 2 }).notNull(),
+    difference: numeric('difference', { precision: 14, scale: 2 }).notNull(),
+    leftInDrawer: numeric('left_in_drawer', {
+      precision: 14,
+      scale: 2,
+    }).notNull(),
+    denominations: jsonb('denominations')
+      .$type<Record<string, number | string>>()
+      .notNull()
+      .default({}),
+    reason: text('reason'),
+    /** e.g. reason_missing: a phone closed offline and the server found a difference it did not see. */
+    flags: text('flags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    payloadHash: text('payload_hash').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ name: 'day_closes_pkey', columns: [t.organizationId, t.id] }),
+    unique('day_closes_branch_date_unique').on(
+      t.organizationId,
+      t.branchId,
+      t.businessDate,
+    ),
+    foreignKey({
+      name: 'day_closes_branch_fk',
+      columns: [t.organizationId, t.branchId],
+      foreignColumns: [branches.organizationId, branches.id],
+    }),
+    foreignKey({
+      name: 'day_closes_actor_fk',
+      columns: [t.organizationId, t.closedByMembershipId],
+      foreignColumns: [memberships.organizationId, memberships.id],
+    }),
+    check(
+      'day_closes_amounts_check',
+      sql`${t.counted} >= 0 and ${t.leftInDrawer} >= 0 and ${t.leftInDrawer} <= ${t.counted}
+        and ${t.difference} = ${t.counted} - ${t.expected}`,
     ),
   ],
 );

@@ -3,6 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq } from 'drizzle-orm';
 import type { Database, DbOrTx } from '../db/database.js';
 import {
+  branches,
   membershipBranches,
   memberships,
   organizations,
@@ -99,4 +100,26 @@ export function assertBranchAccess(
 ): void {
   if (!canAccessBranch(member, branchId))
     throw new NotFoundException('Branch not found');
+}
+
+/**
+ * `assertBranchAccess`, plus: the branch must belong to the member's shop. An all-branches owner
+ * passing another shop's branch id gets 404, not an empty report.
+ */
+export async function assertOwnBranch(
+  db: DbOrTx,
+  member: MemberContext,
+  branchId: string,
+): Promise<void> {
+  assertBranchAccess(member, branchId);
+  const [row] = await db
+    .select({ id: branches.id })
+    .from(branches)
+    .where(
+      and(
+        eq(branches.id, branchId),
+        eq(branches.organizationId, member.organizationId),
+      ),
+    );
+  if (!row) throw new NotFoundException('Branch not found');
 }
