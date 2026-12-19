@@ -445,9 +445,10 @@ export class SalesService {
     );
     const [row] = await this.db
       .select({
+        // numeric(20,2): a sum of many sales can exceed one sale's numeric(14,2) (was a 500).
         count: sql<number>`count(*)::int`,
-        grandTotal: sql<string>`coalesce(sum(${sales.grandTotal}), 0)::numeric(14,2)::text`,
-        discountTotal: sql<string>`coalesce(sum(${sales.discountTotal}), 0)::numeric(14,2)::text`,
+        grandTotal: sql<string>`coalesce(sum(${sales.grandTotal}), 0)::numeric(20,2)::text`,
+        discountTotal: sql<string>`coalesce(sum(${sales.discountTotal}), 0)::numeric(20,2)::text`,
         flagged: sql<number>`count(*) filter (where cardinality(${sales.flags}) > 0)::int`,
       })
       .from(sales)

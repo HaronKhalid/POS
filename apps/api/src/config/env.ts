@@ -17,6 +17,16 @@ const envSchema = z
     ACCESS_TOKEN_TTL: z.string().default('15m'),
     REFRESH_TOKEN_TTL: z.string().default('30d'),
     REFRESH_TOKEN_ABSOLUTE_TTL: z.string().default('90d'),
+    /**
+     * Express `trust proxy` (app.setup.ts). Unset = none. Behind a reverse proxy on the same host use
+     * `loopback`; or a hop count / comma-separated CIDRs. `true` is refused: it would let any client
+     * choose its own IP (and rate-limit bucket) with X-Forwarded-For.
+     */
+    TRUST_PROXY: z
+      .string()
+      .trim()
+      .refine((v) => v !== 'true', 'must name the proxy, not "true"')
+      .optional(),
   })
   .refine(
     (env) =>

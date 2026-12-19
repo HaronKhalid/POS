@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import { z } from 'zod';
 import {
   and,
   asc,
@@ -76,7 +77,9 @@ function decodeCursor(cursor: string): [string, string] {
     if (
       Array.isArray(v) &&
       v.length === 2 &&
-      v.every((x) => typeof x === 'string')
+      v.every((x) => typeof x === 'string') &&
+      // The id is cast to uuid in SQL; a crafted non-uuid would otherwise be a 500.
+      z.uuid().safeParse(v[1]).success
     )
       return v as [string, string];
   } catch {

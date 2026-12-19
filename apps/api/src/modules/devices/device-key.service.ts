@@ -13,7 +13,9 @@ export interface DeviceIdentity {
   name: string;
 }
 
-const KEY_PATTERN = /^dtd_([0-9a-f-]{36})_([A-Za-z0-9_-]{43})$/;
+// The id part must be a real UUID: `[0-9a-f-]{36}` let "dtd_----…" through to a uuid cast → 500.
+const KEY_PATTERN =
+  /^dtd_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})_([A-Za-z0-9_-]{43})$/;
 const sha256 = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 

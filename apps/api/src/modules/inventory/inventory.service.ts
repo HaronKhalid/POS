@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, desc, eq, inArray, lt, sql } from 'drizzle-orm';
@@ -18,6 +19,7 @@ import {
   type Tx,
 } from '../../db/database.js';
 import {
+  branches,
   DECIMAL_UNITS,
   inventoryBalances,
   products,
@@ -68,6 +70,25 @@ const OUT_TYPES = new Set<MovementType>(['damage', 'expiry', 'loss']);
 @Injectable()
 export class InventoryService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
+
+  /**
+   * The branch must be one the member may use AND belong to the member's shop. `assertBranchAccess`
+   * alone says yes to any id for all-branch members (owners), which let another shop's or a made-up
+   * branch id reach the stock tables (a 500 from the foreign key on adjustments). 404 either way.
+   */
+  private async assertBranch(member: MemberContext, branchId: string) {
+    assertBranchAccess(member, branchId);
+    const [found] = await this.db
+      .select({ id: branches.id })
+      .from(branches)
+      .where(
+        and(
+          eq(branches.id, branchId),
+          eq(branches.organizationId, member.organizationId),
+        ),
+      );
+    if (!found) throw new NotFoundException('Branch not found');
+  }
 
   /**
    * Appends one movement and updates the balance in the same transaction. The balance row is
@@ -123,7 +144,7 @@ export class InventoryService {
 
   /** Opening stock, purchases, counts and write-offs. Idempotent on clientOperationId. */
   async adjust(member: MemberContext, input: AdjustmentInput) {
-    assertBranchAccess(member, input.branchId);
+    await this.assertBranch(member, input.branchId);
     if (
       input.items.some((i) => i.unitCost !== undefined) &&
       !canSeeCost(member)
@@ -243,7 +264,7 @@ export class InventoryService {
 
   /** Stock for a branch, with low-stock flags. Cost only for members who may see it. */
   async balances(member: MemberContext, branchId: string, lowOnly: boolean) {
-    assertBranchAccess(member, branchId);
+    await this.assertBranch(member, branchId);
     const rows = await this.db
       .select({
         productId: products.id,
@@ -281,7 +302,7 @@ export class InventoryService {
     member: MemberContext,
     q: { branchId: string; productId?: string; before?: string; limit: number },
   ) {
-    assertBranchAccess(member, q.branchId);
+    await this.assertBranch(member, q.branchId);
     const rows = await this.db
       .select({
         id: stockMovements.id,
