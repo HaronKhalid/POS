@@ -1,6 +1,8 @@
 package com.digitaltakhleeq.pos.data
 
 import android.os.Build
+import com.digitaltakhleeq.pos.BuildConfig
+import com.digitaltakhleeq.pos.core.ApiUrlPolicy
 import java.io.IOException
 
 sealed interface PinResult {
@@ -64,6 +66,8 @@ class DeviceSetup(private val api: ApiClient, private val store: SecureStore) {
     }
 
     suspend fun signIn(apiUrl: String, email: String, password: String): SignedIn {
+        // Never send the owner's password over plain HTTP in a release build (security review SEC-13).
+        ApiUrlPolicy.problem(apiUrl, allowCleartext = BuildConfig.DEBUG)?.let { throw IllegalArgumentException(it) }
         store.apiUrl = apiUrl.trim().let { if (it.endsWith("/")) it else "$it/" }
         val tokens = api.login(email.trim(), password)
         return SignedIn(tokens, api.me(tokens.accessToken))

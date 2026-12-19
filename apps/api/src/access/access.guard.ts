@@ -61,6 +61,10 @@ export class AccessGuard implements CanActivate {
     }
     if (!uuidSchema.safeParse(organizationId).success)
       throw new NotFoundException('Organization not found');
+    // A PIN session (issued on a shop's counter phone) works only in that shop, even if the same
+    // person also belongs to, or owns, other shops (security finding SEC-02).
+    if (user.pinDevice && user.pinDevice.organizationId !== organizationId)
+      throw new NotFoundException('Organization not found');
 
     const member = await this.members.load(user.id, organizationId);
     if (!member) throw new NotFoundException('Organization not found');

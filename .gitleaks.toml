@@ -1,0 +1,32 @@
+# gitleaks configuration: the default rules plus this project's own secret formats.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "dtpos-device-key"
+description = "Digital Takhleeq POS device key (dtd_<uuid>_<secret>)"
+regex = '''dtd_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}_[A-Za-z0-9_-]{43}'''
+keywords = ["dtd_"]
+
+[[rules]]
+id = "dtpos-jwt-secret"
+description = "JWT signing secret assigned in a file"
+regex = '''JWT_ACCESS_SECRET\s*[=:]\s*['"]?([^\s'"#]{32,})'''
+secretGroup = 1
+keywords = ["JWT_ACCESS_SECRET"]
+
+[[rules]]
+id = "android-signing-password"
+description = "Android keystore password in a Gradle or properties file"
+regex = '''(?i)(storePassword|keyPassword)\s*[=:]\s*['"]?([^\s'"]{4,})'''
+secretGroup = 2
+keywords = ["storepassword", "keypassword"]
+
+[allowlist]
+description = "Placeholders and throwaway test values"
+regexes = [
+  '''replace-me[\w-]*''',
+  '''test-only-secret-[0-9a-f]+''',
+  '''dtpos_(local|ci)_only''',
+]
+paths = ['''\.env\.example$''']

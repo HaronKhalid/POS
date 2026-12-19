@@ -35,6 +35,7 @@ import java.util.Date
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SalesScreen(onBack: () -> Unit) {
+    SecureScreen() // the day's takings stay off screenshots and the Recents thumbnail
     val c = LocalContext.current.container
     val from = remember { SalesRepository.startOfToday() }
     val sales by remember { c.sales.since(from) }.collectAsState(initial = emptyList())

@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, inArray, isNotNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import {
   assertBranchAccess,
   type MemberContext,
@@ -16,6 +16,8 @@ import {
   membershipBranches,
   memberships,
   organizations,
+  refreshTokens,
+  revokedRefreshTokenFamilies,
   roles,
   users,
 } from '../../db/schema.js';
@@ -143,6 +145,12 @@ export class DevicesService {
         .update(devices)
         .set({ revokedAt: new Date() })
         .where(eq(devices.id, deviceId));
+      // End every PIN session started on this phone: its refresh tokens carry the `dev` claim.
+      // (Access tokens are refused by JwtAuth as soon as the device is revoked.)
+      await tx.execute(sql`
+        insert into ${revokedRefreshTokenFamilies} (family_id)
+        select distinct family_id from ${refreshTokens} where claims->>'dev' = ${deviceId}
+        on conflict do nothing`);
       await this.audit.record(
         {
           organizationId: member.organizationId,

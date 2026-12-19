@@ -9,7 +9,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dtpos_local_only}
       POSTGRES_DB: ${POSTGRES_DB:-dtpos}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Loopback only: on shop or café Wi-Fi a 0.0.0.0 binding would expose the database to the LAN.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - dtpos_pgdata:/var/lib/postgresql
     healthcheck:

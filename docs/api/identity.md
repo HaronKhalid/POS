@@ -51,3 +51,5 @@ Rules: nobody changes their own access; you can only grant or manage a role whos
 2. Owner registers the phone as a device for a branch; app stores `deviceKey` in the Keystore.
 3. Counter screen calls `GET /device/staff` and shows names; a cashier taps their name and enters a PIN → `POST /auth/pin-login`.
 4. App keeps the access token in memory and the refresh token encrypted; switching cashier = new PIN sign-in.
+
+**PIN sessions are device-bound** (security review 2026-12-19): a token from `/auth/pin-login` works only in the device's shop (other shops → 404, `/auth/me` lists only that shop) and is refused (401, access and refresh) as soon as the device is revoked. Wrong-PIN attempts are counted before the PIN is checked, so parallel guesses cannot exceed 5 per lock period.

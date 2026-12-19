@@ -43,6 +43,7 @@ import java.util.Date
 /** Who is at the counter? Tap your name, enter your PIN. */
 @Composable
 fun PinScreen(onSignedIn: (StaffMember) -> Unit) {
+    SecureScreen() // no screenshots or screen recording of PIN entry
     val c = LocalContext.current.container
     val session = remember { StaffSession(c.api, c.store) }
     val scope = rememberCoroutineScope()

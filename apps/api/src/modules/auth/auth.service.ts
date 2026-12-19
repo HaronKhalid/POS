@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, lte, or, sql } from 'drizzle-orm';
 import type { Database } from '../../db/database.js';
 import { isUniqueViolation } from '../../db/database.js';
 import {
@@ -160,23 +160,37 @@ export class AuthService {
     const eligible =
       !!member?.pinHash &&
       (member.allBranches || member.branchId === device.branchId);
-    if (member?.lockedUntil && member.lockedUntil > new Date()) {
-      throw new HttpException(
-        {
-          message: 'Too many wrong PINs. Try again later.',
-          details: { retryAfter: member.lockedUntil.toISOString() },
-        },
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
+    if (member?.lockedUntil && member.lockedUntil > new Date())
+      throw this.pinLocked(member.lockedUntil);
+    if (!eligible) {
+      await this.hasher.verify(input.pin, undefined); // same work as a real check
+      throw new UnauthorizedException('Invalid PIN');
     }
 
-    const valid = await this.hasher.verify(
-      input.pin,
-      eligible ? member.pinHash : undefined,
-    );
-    if (!eligible || !valid) {
-      if (member && eligible)
-        await this.recordPinFailure(member.membershipId, device);
+    // Count the attempt BEFORE checking the PIN, in one conditional statement. Counting only after a
+    // wrong answer let parallel requests all pass the lock check first: 10 concurrent guesses were
+    // all verified although the limit is 5 (security review, finding SEC-04).
+    const attempt = await this.reservePinAttempt(member.membershipId);
+    if (!attempt) {
+      const [now] = await this.db
+        .select({ lockedUntil: memberships.pinLockedUntil })
+        .from(memberships)
+        .where(eq(memberships.id, member.membershipId));
+      throw this.pinLocked(now?.lockedUntil ?? new Date());
+    }
+
+    const valid = await this.hasher.verify(input.pin, member.pinHash!);
+    if (!valid) {
+      if (attempt.lockedUntil && attempt.lockedUntil > new Date()) {
+        await this.audit.record({
+          organizationId: device.organizationId,
+          actorUserId: null,
+          deviceId: device.deviceId,
+          action: 'membership.pin_locked',
+          entityType: 'membership',
+          entityId: member.membershipId,
+        });
+      }
       throw new UnauthorizedException('Invalid PIN');
     }
 
@@ -190,29 +204,39 @@ export class AuthService {
     });
   }
 
-  private async recordPinFailure(
-    membershipId: string,
-    device: { deviceId: string; organizationId: string },
-  ) {
-    // One statement: concurrent wrong guesses each count.
+  /**
+   * Takes one of the member's PIN attempts, or returns null when the PIN is locked. The row lock of
+   * the UPDATE serialises concurrent attempts; the attempt that reaches the limit sets the lock, so at
+   * most PIN_MAX_ATTEMPTS checks run per lock period. A correct PIN then clears counter and lock.
+   */
+  private async reservePinAttempt(membershipId: string) {
     const [row] = await this.db
       .update(memberships)
       .set({
         pinFailedAttempts: sql`case when ${memberships.pinFailedAttempts} + 1 >= ${PIN_MAX_ATTEMPTS} then 0 else ${memberships.pinFailedAttempts} + 1 end`,
         pinLockedUntil: sql`case when ${memberships.pinFailedAttempts} + 1 >= ${PIN_MAX_ATTEMPTS} then now() + make_interval(mins => ${PIN_LOCK_MINUTES}) else ${memberships.pinLockedUntil} end`,
       })
-      .where(eq(memberships.id, membershipId))
+      .where(
+        and(
+          eq(memberships.id, membershipId),
+          or(
+            isNull(memberships.pinLockedUntil),
+            lte(memberships.pinLockedUntil, sql`now()`),
+          ),
+        ),
+      )
       .returning({ lockedUntil: memberships.pinLockedUntil });
-    if (row?.lockedUntil && row.lockedUntil > new Date()) {
-      await this.audit.record({
-        organizationId: device.organizationId,
-        actorUserId: null,
-        deviceId: device.deviceId,
-        action: 'membership.pin_locked',
-        entityType: 'membership',
-        entityId: membershipId,
-      });
-    }
+    return row ?? null;
+  }
+
+  private pinLocked(until: Date) {
+    return new HttpException(
+      {
+        message: 'Too many wrong PINs. Try again later.',
+        details: { retryAfter: until.toISOString() },
+      },
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
   }
 
   /** The signed-in user and every shop they belong to, with role and permissions. */
@@ -243,6 +267,10 @@ export class AuthService {
       .where(
         and(
           eq(memberships.userId, user.id),
+          // A PIN session belongs to one device, so it only sees that device's shop.
+          user.pinDevice
+            ? eq(memberships.organizationId, user.pinDevice.organizationId)
+            : undefined,
           eq(memberships.status, 'active'),
           eq(organizations.status, 'active'),
         ),
@@ -250,8 +278,9 @@ export class AuthService {
       .groupBy(memberships.id, organizations.id, roles.id)
       .orderBy(asc(organizations.name));
 
+    const { pinDevice: _device, ...publicUser } = user;
     return {
-      user,
+      user: publicUser,
       memberships: rows.map((r) => ({
         membershipId: r.membershipId,
         organization: { id: r.organizationId, name: r.organizationName },
