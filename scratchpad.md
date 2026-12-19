@@ -21,7 +21,7 @@
 
 - Scope: Android app + NestJS API only for MVP; owner web / super-admin web deferred (ADR-001).
 - Auth: owner email + password; phone optional; cashiers switch by PIN on a shared device (ADR-004).
-- Udhaar ledger: deferred until shopkeeper interviews.
+- Udhaar ledger: built in Milestone 4 (2026-12-19) — customers, khata, udhaar payments, credit limits (docs/api/m4.md).
 - Team: solo developer, fast-track roadmap in docs/roadmap.md.
 - Offline-first checkout from Milestone 3; offline sales accepted and flagged, not rejected (ADR-005).
 - Money/quantity precision (ADR-006), receipt numbering (ADR-007), weighted-average costing (ADR-008).

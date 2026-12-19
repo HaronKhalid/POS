@@ -115,9 +115,12 @@ docker compose -f docker-compose.prod.yml up -d
 **Take a backup before every migration.**
 
 ### 5. Web portal on Cloudflare Pages
+
+> **Use your own domain for the portal.** The sign-in cookie is `SameSite=Strict`, so the portal and the API must share one registrable domain (`app.yourpos.pk` + `api.yourpos.pk`). The free `*.pages.dev` address will not keep users signed in. In production set `WEB_ORIGINS=https://app.yourpos.pk` and `TRUST_PROXY=loopback` (Caddy on the same host).
+
 1. In Cloudflare, go to Pages, then Connect to Git, and pick `HaronKhalid/POS`.
 2. Build settings:
-   - Build command: `pnpm install --frozen-lockfile && pnpm --filter web build`
+   - Build command: `pnpm install --frozen-lockfile && pnpm --filter @dt-pos/web build`
    - Output directory: `apps/web/dist`
    - Environment variable: `VITE_API_URL=https://api.yourpos.pk/api/v1`
 3. Add the custom domain `app.yourpos.pk`.

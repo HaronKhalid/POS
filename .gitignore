@@ -38,3 +38,6 @@ pnpm-debug.log*
 
 # Local Claude settings
 .claude/settings.local.json
+
+# agent worktrees
+.claude/worktrees/
