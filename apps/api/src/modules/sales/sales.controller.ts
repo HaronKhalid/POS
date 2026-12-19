@@ -12,6 +12,7 @@ import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
 import {
   CurrentMember,
+  Member,
   PublicRoute,
   RequirePermission,
 } from '../../access/access.decorators.js';
@@ -19,9 +20,11 @@ import type { MemberContext } from '../../access/member-context.js';
 import { DeviceKeyService } from '../devices/device-key.service.js';
 import {
   listSalesSchema,
+  refundSchema,
   saleBatchSchema,
   summarySchema,
   type ListSalesQuery,
+  type RefundInput,
 } from './sales.schemas.js';
 import { SalesService } from './sales.service.js';
 
@@ -78,5 +81,17 @@ export class SalesController {
     @Param('saleId', { schema: z.uuid() }) saleId: string,
   ) {
     return this.sales.get(member, saleId);
+  }
+
+  /** Refund (part or all) or void. `sales.refund` / `sales.void`, checked by kind in the service. */
+  @Post(':saleId/refund')
+  @HttpCode(200)
+  @Member()
+  refund(
+    @CurrentMember() member: MemberContext,
+    @Param('saleId', { schema: z.uuid() }) saleId: string,
+    @Body({ schema: refundSchema }) body: RefundInput,
+  ) {
+    return this.sales.refund(member, saleId, body);
   }
 }

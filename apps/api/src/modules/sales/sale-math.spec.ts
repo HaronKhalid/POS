@@ -157,3 +157,33 @@ describe('computeSale', () => {
     expect(r.ok).toBe(false);
   });
 });
+
+describe('computeSale with udhaar (M4)', () => {
+  const t = (grand: string, change = '0') => ({
+    subtotal: grand,
+    discountTotal: '0',
+    taxTotal: '0',
+    grandTotal: grand,
+    paidTotal: grand,
+    changeDue: change,
+  });
+  it('accepts part cash, part udhaar; change only from cash', () => {
+    const r = computeSale(
+      [{ quantity: '2', unitPrice: '250', discountAmount: '0' }],
+      [
+        { method: 'cash', amount: '200', tendered: '300' },
+        { method: 'udhaar', amount: '300', tendered: '300' },
+      ],
+      t('500', '100'),
+    );
+    expect(r.ok).toBe(true);
+  });
+  it('rejects udhaar with tendered different from amount', () => {
+    const r = computeSale(
+      [{ quantity: '1', unitPrice: '100', discountAmount: '0' }],
+      [{ method: 'udhaar', amount: '100', tendered: '150' }],
+      t('100', '50'),
+    );
+    expect(r.ok).toBe(false);
+  });
+});

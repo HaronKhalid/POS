@@ -15,7 +15,8 @@ import {
  *   line_total    = line_subtotal − line_discount                (0 ≤ discount ≤ subtotal)
  *   tax           = 0 in the MVP (no tax profiles yet)
  *   grand_total   = Σ line_total
- *   payments      = cash only; Σ amount = grand_total; tendered ≥ amount; change = Σ (tendered − amount)
+ *   payments      = cash and/or udhaar (M4); Σ amount = grand_total; cash: tendered ≥ amount;
+ *                   udhaar: tendered = amount; change = Σ cash (tendered − amount)
  *
  * The server recomputes everything; the client's totals must match exactly or the sale is rejected
  * (deterministic maths: a mismatch means a device bug, not a business event).
@@ -28,7 +29,7 @@ export interface SaleLineInput {
   discountAmount: string;
 }
 export interface SalePaymentInput {
-  method: 'cash';
+  method: 'cash' | 'udhaar';
   amount: string;
   tendered: string;
 }
@@ -115,6 +116,8 @@ export function computeSale(
       errors.push(`payments[${i}]: amount must be greater than zero`);
     if (tendered < amount)
       errors.push(`payments[${i}]: tendered is less than amount`);
+    if (p.method === 'udhaar' && tendered !== amount)
+      errors.push(`payments[${i}]: udhaar tendered must equal amount`);
     paid += amount;
     change += tendered - amount;
   });
